@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-label="Verified Vivekananda Horizontal Architecture Overview">
+  <defs>
+    <style>
+      .bg { fill: #FAF7F2; }
+      .card { fill: #FFFFFF; stroke: #E5DDD0; stroke-width: 1.5; rx: 14; }
+      .card-green { fill: #ECFDF5; stroke: #A7F3D0; stroke-width: 1.5; rx: 14; }
+      .card-accent { fill: #FFFBEB; stroke: #FCD34D; stroke-width: 1.5; rx: 14; }
+      .hbar-bg { fill: #ECE4D8; rx: 4; }
+      .hbar-fill { fill: #B45309; rx: 4; }
+      .hbar-green { fill: #047857; rx: 4; }
+      .hbar-slate { fill: #334155; rx: 4; }
+      .title { font-family: Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 700; fill: #1C1917; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; font-size: 13px; fill: #6B6258; }
+      .kicker { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; fill: #B45309; letter-spacing: 0.07em; }
+      .kicker-green { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; fill: #047857; letter-spacing: 0.07em; }
+      .kicker-slate { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; fill: #334155; letter-spacing: 0.07em; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; font-size: 15px; font-weight: 700; fill: #1C1917; }
+      .body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; font-size: 12px; fill: #44403C; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #92400E; }
+      .mono-green { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #065F46; }
+      .pill { fill: #FEF3C7; stroke: #FCD34D; stroke-width: 1; rx: 8; }
+      .pill-green { fill: #D1FAE5; stroke: #6EE7B7; stroke-width: 1; rx: 8; }
+      .pill-dark { fill: #1C1917; rx: 8; }
+      .pill-dark-text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #FAF7F2; }
+      .tool-bar { fill: #FFFFFF; stroke: #E5DDD0; stroke-width: 1.5; rx: 12; }
+      .tool-chip { fill: #F5EFE6; stroke: #E5DDD0; stroke-width: 1; rx: 7; }
+      .tool-text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #292524; }
+      .arrow { stroke: #B45309; stroke-width: 2.2; fill: none; }
+      .arrow-head { fill: #B45309; }
+      .footer { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; font-size: 11.5px; fill: #78716C; }
+    </style>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect width="1200" height="470" rx="18" class="bg" stroke="#E5DDD0" stroke-width="1.5"/>
+
+  <!-- Top Horizontal Accent Strip -->
+  <rect x="0" y="0" width="1200" height="6" fill="#B45309" rx="3"/>
+
+  <!-- Header -->
+  <text x="34" y="42" class="title">Verified Vivekananda — End-to-End Architecture</text>
+  <text x="34" y="64" class="subtitle">9 Public-Domain Volumes  →  Deterministic Exact-Quote Verifier  →  Tinker Multi-Model &amp; StableReinforce RL  →  Hugging Face + Live Study App</text>
+
+  <!-- Horizontal Stage Progress Track -->
+  <rect x="34" y="84" width="1132" height="5" class="hbar-bg"/>
+  <rect x="34" y="84" width="265" height="5" class="hbar-fill"/>
+  <rect x="319" y="84" width="275" height="5" class="hbar-fill"/>
+  <rect x="614" y="84" width="275" height="5" class="hbar-green"/>
+  <rect x="909" y="84" width="257" height="5" class="hbar-slate"/>
+
+  <!-- ==================== STAGE 1: INGEST & VERIFY ==================== -->
+  <rect x="34" y="106" width="262" height="248" class="card"/>
+  <rect x="34" y="106" width="262" height="5" class="hbar-fill"/>
+  <text x="52" y="132" class="kicker">01 · CANONICAL CORPUS</text>
+  <text x="52" y="154" class="card-title">Wikisource + Verifier</text>
+  <text x="52" y="178" class="body">• Batch MediaWiki API (50/call)</text>
+  <text x="52" y="198" class="body">• 1,367 pages → 1,289 docs</text>
+  <text x="52" y="218" class="body">• 17,396 canonical paragraphs</text>
+  <text x="52" y="238" class="body">• 1.47M words · 0 wiki templates</text>
+  <text x="52" y="258" class="body">• IAST diacritics preserved</text>
+  <rect x="52" y="276" width="226" height="26" class="pill"/>
+  <text x="165" y="293" text-anchor="middle" class="mono">IDs: CW-V1-001-P0001…</text>
+  <rect x="52" y="310" width="226" height="26" class="pill-green"/>
+  <text x="165" y="327" text-anchor="middle" class="mono-green">SQLite FTS5 + Exact Match</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="296" y1="230" x2="316" y2="230" class="arrow"/>
+  <polygon points="312,224 322,230 312,236" class="arrow-head"/>
+
+  <!-- ==================== STAGE 2: MULTI-MODEL DATASET FACTORY ==================== -->
+  <rect x="322" y="106" width="272" height="248" class="card"/>
+  <rect x="322" y="106" width="272" height="5" class="hbar-fill"/>
+  <text x="340" y="132" class="kicker">02 · VERIFIED DATASET FACTORY</text>
+  <text x="340" y="154" class="card-title">Multi-Model Gen + DPO</text>
+  <text x="340" y="178" class="body">• Pass 2: 594B Concept Graph</text>
+  <text x="340" y="196" class="body">  (15 themes · 317 Sanskrit terms)</text>
+  <text x="340" y="218" class="body">• Pass 3: Inkling-2-Small (70%)</text>
+  <text x="340" y="236" class="body">  + gpt-oss-120b (30%)</text>
+  <text x="340" y="258" class="body">• Hard Verifier + MinHash LSH</text>
+  <rect x="340" y="276" width="236" height="26" class="pill"/>
+  <text x="458" y="293" text-anchor="middle" class="mono">3,604 Verified · 97.8% Pass</text>
+  <rect x="340" y="310" width="236" height="26" class="pill-green"/>
+  <text x="458" y="327" text-anchor="middle" class="mono-green">2,526 SFT · 1,172 DPO · 500×3</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="594" y1="230" x2="614" y2="230" class="arrow"/>
+  <polygon points="610,224 620,230 610,236" class="arrow-head"/>
+
+  <!-- ==================== STAGE 3: TINKER LORA SFT + RL ==================== -->
+  <rect x="620" y="106" width="272" height="248" class="card"/>
+  <rect x="620" y="106" width="272" height="5" class="hbar-green"/>
+  <text x="638" y="132" class="kicker-green">03 · TINKER SFT + LIVE RL</text>
+  <text x="638" y="154" class="card-title">Inkling-2-Mini (26B LoRA)</text>
+  <text x="638" y="178" class="body">• LoRA rank 32 · tml_v0 renderer</text>
+  <text x="638" y="198" class="body">• StableReinforce + Provenance</text>
+  <text x="638" y="218" class="body">• Rewarded live by CorpusVerifier</text>
+  <text x="638" y="238" class="body">• Oracle, 10-Distractor &amp; Closed</text>
+  <text x="638" y="258" class="body">• save_weights_external() export</text>
+  <rect x="638" y="276" width="236" height="26" class="pill-green"/>
+  <text x="756" y="293" text-anchor="middle" class="mono-green">97.56% Exact Cite (= 594B!)</text>
+  <rect x="638" y="310" width="236" height="26" class="pill"/>
+  <text x="756" y="327" text-anchor="middle" class="mono">v2.1 Fix: +72 pts Quote Honesty</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="892" y1="230" x2="912" y2="230" class="arrow"/>
+  <polygon points="908,224 918,230 908,236" class="arrow-head"/>
+
+  <!-- ==================== STAGE 4: LIVE OUTPUTS ==================== -->
+  <rect x="918" y="106" width="248" height="248" class="card"/>
+  <rect x="918" y="106" width="248" height="5" class="hbar-slate"/>
+  <text x="936" y="132" class="kicker-slate">04 · SHIPPED ARTIFACTS</text>
+  <text x="936" y="154" class="card-title">HF Hub + Live Web App</text>
+
+  <rect x="934" y="168" width="216" height="52" class="card-accent"/>
+  <text x="946" y="188" class="card-title" font-size="12.5">HF Dataset v2.0 (Public)</text>
+  <text x="946" y="206" class="body" font-size="11">6 zstd Parquet · 22,594 rows</text>
+
+  <rect x="934" y="228" width="216" height="52" class="card-green"/>
+  <text x="946" y="248" class="card-title" font-size="12.5">HF PEFT LoRA v2.0 (1.48 GB)</text>
+  <text x="946" y="266" class="body" font-size="11">Apache 2.0 · Mac / Tinker API</text>
+
+  <rect x="934" y="288" width="216" height="52" class="card"/>
+  <text x="946" y="308" class="card-title" font-size="12.5">Verified Vivekananda App</text>
+  <text x="946" y="326" class="body" font-size="11">Fact-Check · Q&amp;A · Explorer · Help</text>
+
+  <!-- ==================== BOTTOM HORIZONTAL TOOLS & STACK BAR ==================== -->
+  <rect x="34" y="374" width="1132" height="54" class="tool-bar"/>
+  <rect x="46" y="388" width="94" height="26" class="pill-dark"/>
+  <text x="93" y="405" text-anchor="middle" class="pill-dark-text">TECH STACK</text>
+
+  <rect x="152" y="388" width="92" height="26" class="tool-chip"/>
+  <text x="198" y="405" text-anchor="middle" class="tool-text">Python 3.12</text>
+
+  <rect x="254" y="388" width="98" height="26" class="tool-chip"/>
+  <text x="303" y="405" text-anchor="middle" class="tool-text">Tinker v0.41</text>
+
+  <rect x="362" y="388" width="114" height="26" class="tool-chip"/>
+  <text x="419" y="405" text-anchor="middle" class="tool-text">Inkling-2 MoE</text>
+
+  <rect x="486" y="388" width="102" height="26" class="tool-chip"/>
+  <text x="537" y="405" text-anchor="middle" class="tool-text">gpt-oss-120b</text>
+
+  <rect x="598" y="388" width="100" height="26" class="tool-chip"/>
+  <text x="648" y="405" text-anchor="middle" class="tool-text">SQLite FTS5</text>
+
+  <rect x="708" y="388" width="108" height="26" class="tool-chip"/>
+  <text x="762" y="405" text-anchor="middle" class="tool-text">PEFT / LoRA</text>
+
+  <rect x="826" y="388" width="112" height="26" class="tool-chip"/>
+  <text x="882" y="405" text-anchor="middle" class="tool-text">PyArrow Parquet</text>
+
+  <rect x="948" y="388" width="84" height="26" class="tool-chip"/>
+  <text x="990" y="405" text-anchor="middle" class="tool-text">FastAPI</text>
+
+  <rect x="1042" y="388" width="112" height="26" class="tool-chip"/>
+  <text x="1098" y="405" text-anchor="middle" class="tool-text">Hugging Face</text>
+
+  <!-- Footer -->
+  <text x="600" y="452" text-anchor="middle" class="footer">See ARCHITECTURE.md for detailed sequence diagrams, verifier matching rules, and Tinker SDK v0.41 RL contracts.</text>
+</svg>
