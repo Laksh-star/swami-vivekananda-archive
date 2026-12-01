@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verified Vivekananda — Study App & Quote Fact-Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-warm: #f5efe6;
+      --border: #e7dfd3;
+      --text: #1c1917;
+      --muted: #6b6258;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --verified: #047857;
+      --verified-bg: #ecfdf5;
+      --verified-border: #a7f3d0;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(28,25,23,0.06), 0 4px 16px rgba(28,25,23,0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .header-badges {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .pill-link {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+    .pill-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    .tabs-bar {
+      max-width: 1120px;
+      margin: 22px auto 0;
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 10px 18px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto 80px;
+      padding: 0 24px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.35rem;
+      margin: 0 0 6px;
+    }
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fffdfb;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .controls-left {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    label.checkbox-lbl {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; color: var(--muted); cursor: pointer;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-warm);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .examples-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .chip-btn {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .chip-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .chip-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-right: 5px;
+      letter-spacing: 0.03em;
+    }
+    .chip-tag.real { color: var(--verified); }
+    .chip-tag.fake { color: var(--danger); }
+
+    .verdict-banner {
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .verdict-banner.verified {
+      background: var(--verified-bg);
+      border: 1px solid var(--verified-border);
+      color: #065f46;
+    }
+    .verdict-banner.not_found {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+    }
+    .verdict-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 2px;
+    }
+    .verdict-sub {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    .meta-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .cite-chip {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      cursor: pointer;
+      margin: 0 2px;
+      text-decoration: none;
+      vertical-align: baseline;
+    }
+    .cite-chip:hover { background: #fde68a; }
+
+    .passage-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fffdfb;
+      margin-bottom: 12px;
+    }
+    .passage-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .passage-text {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.03rem;
+      line-height: 1.72;
+      white-space: pre-wrap;
+    }
+    .passage-neighbor {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 0.92rem;
+      color: var(--muted);
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+      margin: 8px 0;
+    }
+    mark.verbatim {
+      background: #fde68a;
+      color: var(--text);
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    .answer-prose {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 1.78;
+      margin: 12px 0 18px;
+    }
+    .citation-list {
+      display: grid;
+      gap: 10px;
+    }
+    .citation-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .citation-item blockquote {
+      margin: 4px 0 0;
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .badge-ok {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--verified-bg); color: var(--verified); border: 1px solid var(--verified-border);
+      white-space: nowrap;
+    }
+    .badge-warn {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border);
+      white-space: nowrap;
+    }
+
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .explorer-grid { grid-template-columns: 1fr; }
+    }
+    .sidebar-list {
+      max-height: 540px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .side-item {
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .side-item:hover { background: var(--surface-warm); }
+    .side-item.active {
+      background: var(--accent-soft);
+      border-color: #fcd34d;
+      font-weight: 600;
+    }
+    .side-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Source Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(28,25,23,0.35);
+      display: none; z-index: 40; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(560px, 94vw);
+      height: 100%;
+      background: var(--surface);
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.12);
+    }
+    .drawer-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .close-btn {
+      background: var(--surface-warm); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600;
+    }
+    .spinner {
+      display: inline-block; width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1><span class="brand-dot"></span> Verified Vivekananda</h1>
+        <p id="corpusStats">Complete Works (Volumes 1–9 · 17,396 canonical paragraphs · Deterministic exact-quote verifier + Tinker v2.1 LoRA)</p>
+      </div>
+      <div class="header-badges">
+        <button class="pill-link" id="openHelpBtn" style="cursor:pointer;">? User Guide</button>
+        <a class="pill-link" href="https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified" target="_blank">HF Dataset v2.0</a>
+        <a class="pill-link" href="https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora" target="_blank">Inkling-2-Mini LoRA</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="factcheck">Quote Fact-Checker</button>
+    <button class="tab-btn" data-tab="qa">Cross-Volume Scholar Q&amp;A</button>
+    <button class="tab-btn" data-tab="explore">9-Volume &amp; Sanskrit Explorer</button>
+    <button class="tab-btn" data-tab="help">User Guide &amp; Help</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: QUOTE FACT-CHECKER -->
+    <section id="tab-factcheck" class="tab-panel active">
+      <div class="card">
+        <h2>Is This Swami Vivekananda Quote Authentic?</h2>
+        <p class="subtitle">Checks character-for-character against all 17,396 paragraphs across Volumes 1–9 of <em>The Complete Works</em> in milliseconds, then surfaces the closest authentic passages.</p>
+        <textarea id="fcInput" rows="3" placeholder="Paste any quote attributed to Swami Vivekananda..."></textarea>
+        <div class="controls-row">
+          <div class="controls-left">
+            <label class="checkbox-lbl">
+              <input type="checkbox" id="fcAiToggle" />
+              Also ask Tinker v2.1 LoRA to compare &amp; contextualize
+            </label>
+          </div>
+          <button class="btn" id="fcSubmit">Verify Quote</button>
+        </div>
+        <div class="examples-row">
+          <button class="chip-btn fc-example" data-quote="Arise, awake, and stop not till the goal is reached."><span class="chip-tag real">Real</span>"Arise, awake, and stop not..."</button>
+          <button class="chip-btn fc-example" data-quote="Strength is life, weakness is death."><span class="chip-tag real">Real</span>"Strength is life, weakness is death."</button>
+          <button class="chip-btn fc-example" data-quote="Talk to yourself once in a day, otherwise you may miss meeting an intelligent person in this world."><span class="chip-tag fake">Viral Trap</span>"Talk to yourself once in a day..."</button>
+          <button class="chip-btn fc-example" data-quote="Take risks in your life. If you win, you can lead! If you lose, you can guide!"><span class="chip-tag fake">Viral Trap</span>"Take risks in your life..."</button>
+        </div>
+      </div>
+      <div id="fcResult"></div>
+    </section>
+
+    <!-- TAB 2: CROSS-VOLUME SCHOLAR Q&A -->
+    <section id="tab-qa" class="tab-panel">
+      <div class="card">
+        <h2>Cross-Volume Scholar Q&amp;A (Live Verifier-Audited)</h2>
+        <p class="subtitle">Retrieves diverse passages across Volumes 1–9, generates a scholarly answer via your live Tinker model, and audits every inline <code>[CW-...]</code> quote deterministically before displaying.</p>
+        <textarea id="qaInput" rows="3" placeholder="Ask a philosophical, historical, or cross-volume question about Swami Vivekananda's works..."></textarea>
+        <div class="controls-row">
+          <div class="controls-left">
+            <select id="qaModel" style="width:auto; min-width: 290px;">
+              <option value="v2_1_lora">Inkling-2-Mini v2.1 LoRA (26B Looped · SFT+RL)</option>
+              <option value="inkling_2_small">Inkling-2-Small (594B MoE)</option>
+              <option value="inkling_2_mini_free">Inkling-2-Mini Base (Free Tier)</option>
+            </select>
+            <select id="qaVol" style="width:auto;">
+              <option value="">All 9 Volumes</option>
+              <option value="1">Volume 1</option><option value="2">Volume 2</option><option value="3">Volume 3</option>
+              <option value="4">Volume 4</option><option value="5">Volume 5</option><option value="6">Volume 6</option>
+              <option value="7">Volume 7</option><option value="8">Volume 8</option><option value="9">Volume 9</option>
+            </select>
+          </div>
+          <button class="btn" id="qaSubmit">Ask &amp; Verify</button>
+        </div>
+        <div class="examples-row">
+          <button class="chip-btn qa-example">How does Swami Vivekananda define Maya in Advaita Vedanta?</button>
+          <button class="chip-btn qa-example">Contrast what Vivekananda says about Karma Yoga and renunciation across volumes.</button>
+          <button class="chip-btn qa-example">What are Vivekananda's views on education and character building?</button>
+          <button class="chip-btn qa-example">How does Vivekananda reconcile science, reason, and religion?</button>
+        </div>
+      </div>
+      <div id="qaResult"></div>
+    </section>
+
+    <!-- TAB 3: 9-VOLUME & SANSKRIT EXPLORER -->
+    <section id="tab-explore" class="tab-panel">
+      <div class="card">
+        <h2>9-Volume Concept Graph &amp; Full-Text Search</h2>
+        <p class="subtitle">Explore 15 cross-volume themes, 317 indexed Sanskrit/Vedanta terms, or full-text search all 17,396 canonical paragraphs.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="expSearch" placeholder="Full-text search across all 9 volumes (e.g., 'Katha Upanishad', 'Chicago', 'Prana')..." style="flex:1; min-width:260px;" />
+          <button class="btn" id="expSearchBtn">Search Corpus</button>
+        </div>
+      </div>
+      <div class="explorer-grid">
+        <div class="card" style="padding:16px;">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <button class="btn btn-secondary" id="showThemesBtn" style="flex:1; padding:7px 10px; font-size:0.82rem;">15 Themes</button>
+            <button class="btn btn-secondary" id="showTermsBtn" style="flex:1; padding:7px 10px; font-size:0.82rem;">Sanskrit Terms</button>
+          </div>
+          <div id="explorerSidebar" class="sidebar-list"></div>
+        </div>
+        <div id="explorerMain">
+          <div class="card"><p class="subtitle" style="margin:0;">Select a theme, a Sanskrit term, or run a full-text search to inspect verified canonical paragraphs.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: USER GUIDE & HELP -->
+    <section id="tab-help" class="tab-panel">
+      <div class="card">
+        <h2>User Guide &amp; How Verification Works</h2>
+        <p class="subtitle">Everything you need to verify quotes, run cross-volume scholarship, read canonical citation IDs, and choose the right model.</p>
+
+        <div class="section-label">1. How to Read Canonical Citation IDs</div>
+        <p style="margin:0 0 12px; font-size:0.92rem;">
+          Every paragraph across all 9 volumes of <em>The Complete Works of Swami Vivekananda</em> (1,289 documents · 17,396 paragraphs · 1.47M words) has a permanent address, e.g.
+          <button class="cite-chip" data-pid="CW-V2-051-P0008" data-quote="Strength is life, weakness is death.">CW-V2-051-P0008</button>:
+        </p>
+        <ul style="margin:0 0 16px; padding-left:20px; font-size:0.9rem; color:var(--text);">
+          <li><strong><code>CW-V2</code></strong> — Volume number (Volumes 1 through 9).</li>
+          <li><strong><code>051</code></strong> — Deterministic document index within that volume (lecture, epistle, treatise, conversation, notes, or poem).</li>
+          <li><strong><code>P0008</code></strong> — Exact paragraph number inside that document.</li>
+          <li><strong>Click any gold citation chip anywhere in the app</strong> to open the slide-over <em>Source Passage Drawer</em> with the preceding, highlighted canonical, and following paragraphs.</li>
+        </ul>
+
+        <div class="section-label">2. Using Each Tab</div>
+        <div class="citation-list" style="margin-bottom:16px;">
+          <div class="citation-item">
+            <div>
+              <strong>Tab 1 — Quote Fact-Checker</strong>
+              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--muted);">
+                Paste any quote (at least 10 characters) to run a millisecond deterministic check across all 17,396 paragraphs.
+                <span class="badge-ok" style="margin:0 4px;">VERIFIED VERBATIM</span> confirms an exact substring match (normalizing smart quotes, punctuation, and Sanskrit diacritics; ellipses <code>...</code> are supported in order).
+                <span class="badge-warn" style="margin:0 4px;">NOT FOUND VERBATIM</span> flags likely misattributions or paraphrases and shows the 3 closest authentic passages. Check <em>"Also ask Tinker v2.1 LoRA"</em> for an audited scholarly comparison.
+              </p>
+            </div>
+          </div>
+          <div class="citation-item">
+            <div>
+              <strong>Tab 2 — Cross-Volume Scholar Q&amp;A</strong>
+              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--muted);">
+                Retrieves up to 10 diverse passages across Volumes 1–9 (or filters to a single volume), generates an answer using your selected Tinker model, and runs the deterministic <code>CorpusVerifier</code> on every inline <code>[CW-...]</code> citation and direct quote before rendering. Each citation is individually marked <span class="badge-ok">Verbatim ✓</span> or <span class="badge-warn">Mismatch</span>.
+              </p>
+            </div>
+          </div>
+          <div class="citation-item">
+            <div>
+              <strong>Tab 3 — 9-Volume &amp; Sanskrit Explorer</strong>
+              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--muted);">
+                Browse 15 cross-volume thematic clusters and 80+ top multi-document Sanskrit/Vedanta terms (e.g., <em>maya</em>, <em>atman</em>, <em>prana</em>, <em>samskara</em>) built by our Pass 2 full-corpus index, or run an instant SQLite FTS5 full-text search across all 17,396 paragraphs.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">3. Choosing a Model in Scholar Q&amp;A</div>
+        <ul style="margin:0 0 16px; padding-left:20px; font-size:0.9rem;">
+          <li><strong>Inkling-2-Mini v2.1 LoRA (Default):</strong> Your custom 26B looped-MoE LoRA trained with SFT + live Verifier-Guided <code>StableReinforce</code> RL on 10-distractor retrieval &amp; anti-hallucination traps. Fast (~5–7s), distractor-disciplined, and low cost.</li>
+          <li><strong>Inkling-2-Small (594B MoE):</strong> Larger general frontier open model on Tinker—strongest for broad philosophical nuance across dense passages.</li>
+          <li><strong>Inkling-2-Mini Base (Free Tier):</strong> Zero-cost rate-limited base model (`:peft:65536:free`) for quick free experimentation.</li>
+        </ul>
+
+        <div class="section-label">4. Scholarly Search &amp; Quote Tips</div>
+        <ul style="margin:0 0 8px; padding-left:20px; font-size:0.9rem; color:var(--muted);">
+          <li><strong>19th-Century British Spelling:</strong> The Complete Works use original Advaita Ashrama / Wikisource spellings such as <em>realisation</em>, <em>centre</em>, <em>travelling</em>, and <em>colour</em>. If a real quote misses on a single word, try a shorter distinctive 6–10 word core phrase.</li>
+          <li><strong>Ellipses Supported:</strong> You can check non-contiguous excerpts from the same paragraph using <code>...</code> (e.g., <code>Strength is life ... weakness is death</code>).</li>
+          <li><strong>Scope of Truth:</strong> A <em>Not Found</em> verdict means the wording does not appear verbatim in the 9-volume English Complete Works (Wikisource edition)—it may still be a loose paraphrase of an authentic lecture or a popular modern misattribution.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- SOURCE PASSAGE DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div>
+          <div id="drawerId" style="font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--accent);"></div>
+          <div id="drawerTitle" style="font-size:0.86rem; color:var(--muted);"></div>
+        </div>
+        <button class="close-btn" id="closeDrawer">Close</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const CITE_RE = /\[(CW-V[1-9]-\d{3}-P\d{4})\]/g;
+
+    function highlightVerbatim(text, quote) {
+      const safe = esc(text);
+      if (!quote || quote.length < 8) return safe;
+      const qEsc = esc(quote).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        return safe.replace(new RegExp(qEsc, 'i'), (m) => `<mark class="verbatim">${m}</mark>`);
+      } catch {
+        return safe;
+      }
+    }
+
+    function linkCitations(text, quoteMap = {}) {
+      return esc(text).replace(CITE_RE, (_, cid) => {
+        const q = quoteMap[cid] || '';
+        return `<button class="cite-chip" data-pid="${cid}" data-quote="${esc(q)}">${cid}</button>`;
+      });
+    }
+
+    async function openDrawer(pid, quote = '') {
+      const bd = document.getElementById('drawerBackdrop');
+      document.getElementById('drawerId').textContent = pid;
+      document.getElementById('drawerTitle').textContent = 'Loading canonical passage...';
+      document.getElementById('drawerBody').innerHTML = '';
+      bd.classList.add('open');
+      try {
+        const res = await fetch(`/api/paragraph/${encodeURIComponent(pid)}?window=1`);
+        const data = await res.json();
+        const p = data.paragraph;
+        document.getElementById('drawerTitle').textContent = `Volume ${p.volume} · ${p.section_type} · ${p.title}`;
+        let html = '';
+        for (const pr of data.prev) {
+          html += `<div class="section-label">Preceding (${esc(pr.id)})</div><div class="passage-neighbor">${esc(pr.text)}</div>`;
+        }
+        html += `<div class="section-label">Canonical Passage (${esc(p.id)})</div><div class="passage-card"><div class="passage-text">${highlightVerbatim(p.text, quote)}</div></div>`;
+        for (const nx of data.next) {
+          html += `<div class="section-label">Following (${esc(nx.id)})</div><div class="passage-neighbor">${esc(nx.text)}</div>`;
+        }
+        document.getElementById('drawerBody').innerHTML = html;
+      } catch (e) {
+        document.getElementById('drawerBody').innerHTML = `<p style="color:var(--danger);">Could not load ${esc(pid)}.</p>`;
+      }
+    }
+
+    document.getElementById('closeDrawer').onclick = () => document.getElementById('drawerBackdrop').classList.remove('open');
+    document.getElementById('drawerBackdrop').onclick = (e) => {
+      if (e.target.id === 'drawerBackdrop') e.currentTarget.classList.remove('open');
+    };
+    document.body.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cite-chip');
+      if (btn) openDrawer(btn.dataset.pid, btn.dataset.quote || '');
+    });
+
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    }
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+    document.getElementById('openHelpBtn').onclick = () => switchTab('help');
+
+    // TAB 1: Fact-Checker
+    async function runFactCheck() {
+      const quote = document.getElementById('fcInput').value.trim();
+      if (!quote) return;
+      const withAi = document.getElementById('fcAiToggle').checked;
+      const btn = document.getElementById('fcSubmit');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span>${withAi ? 'Verifying + Analyzing...' : 'Checking 17,396 paragraphs...'}`;
+      try {
+        const res = await fetch('/api/factcheck', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({quote, with_ai_analysis: withAi, model_key: 'v2_1_lora'}),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error');
+        const isOk = data.verdict === 'verified';
+        let html = `<div class="card">
+          <div class="verdict-banner ${isOk ? 'verified' : 'not_found'}">
+            <div>
+              <div class="verdict-title">${isOk ? '✓ VERIFIED VERBATIM IN THE COMPLETE WORKS' : '✗ NOT FOUND VERBATIM IN THE COMPLETE WORKS'}</div>
+              <div class="verdict-sub">${isOk
+                ? `Found ${data.exact_match_count} exact match(es) across the 9-volume canonical corpus.`
+                : 'No verbatim match across all 17,396 paragraphs (Volumes 1–9). Likely a modern paraphrase or internet misattribution.'}</div>
+            </div>
+            <div class="meta-time">${data.elapsed_ms} ms</div>
+          </div>`;
+
+        if (data.ai_analysis) {
+          const qmap = Object.fromEntries((data.ai_analysis.citations || []).map((c) => [c.paragraph_id, c.quote]));
+          html += `<div class="section-label">Scholarly Context (${esc(data.ai_analysis.model_label)})</div>
+            <div class="answer-prose">${linkCitations(data.ai_analysis.analysis, qmap)}</div>`;
+        }
+
+        if (data.exact_matches.length) {
+          html += `<div class="section-label">Exact Verbatim Source Passage(s)</div>`;
+          for (const m of data.exact_matches) {
+            const p = m.paragraph;
+            html += `<div class="passage-card">
+              <div class="passage-meta">
+                <span><strong>Volume ${p.volume}</strong> · ${esc(p.section_type)} · ${esc(p.title)}</span>
+                <button class="cite-chip" data-pid="${esc(p.id)}" data-quote="${esc(data.quote)}">${esc(p.id)}</button>
+              </div>
+              <div class="passage-text">${highlightVerbatim(p.text, data.quote)}</div>
+            </div>`;
+          }
+        }
+
+        if (data.closest_authentic.length) {
+          html += `<div class="section-label">Closest Authentic Passages in the Complete Works</div>`;
+          for (const p of data.closest_authentic) {
+            html += `<div class="passage-card">
+              <div class="passage-meta">
+                <span><strong>Volume ${p.volume}</strong> · ${esc(p.section_type)} · ${esc(p.title)}</span>
+                <button class="cite-chip" data-pid="${esc(p.id)}">${esc(p.id)}</button>
+              </div>
+              <div class="passage-text">${esc(p.text)}</div>
+            </div>`;
+          }
+        }
+        html += `</div>`;
+        document.getElementById('fcResult').innerHTML = html;
+      } catch (err) {
+        document.getElementById('fcResult').innerHTML = `<div class="card" style="color:var(--danger);">${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Quote';
+      }
+    }
+
+    document.getElementById('fcSubmit').onclick = runFactCheck;
+    document.querySelectorAll('.fc-example').forEach((b) => {
+      b.onclick = () => {
+        document.getElementById('fcInput').value = b.dataset.quote;
+        runFactCheck();
+      };
+    });
+
+    // TAB 2: Cross-Volume Scholar Q&A
+    async function runAsk() {
+      const question = document.getElementById('qaInput').value.trim();
+      if (!question) return;
+      const model_key = document.getElementById('qaModel').value;
+      const volVal = document.getElementById('qaVol').value;
+      const btn = document.getElementById('qaSubmit');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span>Retrieving &amp; Verifying...`;
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question, model_key, volume: volVal ? Number(volVal) : null, top_k: 10}),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error');
+        const qmap = Object.fromEntries((data.citations || []).map((c) => [c.paragraph_id, c.quote]));
+        const passed = data.audit.passed;
+        let html = `<div class="card">
+          <div class="verdict-banner ${passed ? 'verified' : 'not_found'}">
+            <div>
+              <div class="verdict-title">${passed ? '✓ LIVE VERIFIER PASSED — 100% VERBATIM CITATIONS' : '⚠ PARTIAL VERIFIER WARNING'}</div>
+              <div class="verdict-sub">${esc(data.model_label)} · ${data.audit.verified_quotes} verbatim quote(s) across ${data.audit.valid_citations} canonical passage(s)</div>
+            </div>
+            <div class="meta-time">${(data.elapsed_ms / 1000).toFixed(1)}s</div>
+          </div>
+          <div class="answer-prose">${linkCitations(data.answer, qmap)}</div>
+          <div class="section-label">Audited Citations (click any ID to inspect full context)</div>
+          <div class="citation-list">`;
+
+        for (const c of data.citations) {
+          html += `<div class="citation-item">
+            <div>
+              <button class="cite-chip" data-pid="${esc(c.paragraph_id)}" data-quote="${esc(c.quote)}">${esc(c.paragraph_id)}</button>
+              <span style="font-size:0.8rem; color:var(--muted); margin-left:6px;">${c.volume ? `Vol. ${c.volume} · ${esc(c.title)}` : 'Unknown ID'}</span>
+              <blockquote>"${esc(c.quote)}"</blockquote>
+            </div>
+            <span class="${c.verified ? 'badge-ok' : 'badge-warn'}">${c.verified ? 'Verbatim ✓' : 'Mismatch'}</span>
+          </div>`;
+        }
+        html += `</div></div>`;
+        document.getElementById('qaResult').innerHTML = html;
+      } catch (err) {
+        document.getElementById('qaResult').innerHTML = `<div class="card" style="color:var(--danger);">${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ask & Verify';
+      }
+    }
+
+    document.getElementById('qaSubmit').onclick = runAsk;
+    document.querySelectorAll('.qa-example').forEach((b) => {
+      b.onclick = () => {
+        document.getElementById('qaInput').value = b.textContent;
+        runAsk();
+      };
+    });
+
+    // TAB 3: Explorer
+    let metaCache = null;
+    let sidebarMode = 'themes';
+
+    function renderSidebar() {
+      const box = document.getElementById('explorerSidebar');
+      if (!metaCache) return;
+      if (sidebarMode === 'themes') {
+        box.innerHTML = metaCache.themes.map((t) =>
+          `<button class="side-item" data-theme="${esc(t.name)}"><span>${esc(t.name)}</span><span class="side-count">${t.count}</span></button>`
+        ).join('');
+      } else {
+        box.innerHTML = metaCache.sanskrit_terms.map((t) =>
+          `<button class="side-item" data-term="${esc(t.term)}"><span>${esc(t.term)}</span><span class="side-count">${t.count}</span></button>`
+        ).join('');
+      }
+    }
+
+    function renderExplorerCards(title, items) {
+      let html = `<div class="card" style="padding:18px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.2rem;">${esc(title)}</h2>
+          <span class="meta-time">${items.length} passage(s)</span>
+        </div>`;
+      if (!items.length) {
+        html += `<p class="subtitle">No passages matched.</p>`;
+      }
+      for (const p of items) {
+        html += `<div class="passage-card">
+          <div class="passage-meta">
+            <span><strong>Volume ${p.volume}</strong> · ${esc(p.section_type)} · ${esc(p.title)}</span>
+            <button class="cite-chip" data-pid="${esc(p.id)}">${esc(p.id)}</button>
+          </div>
+          ${p.claim ? `<div style="font-size:0.82rem; color:var(--accent); margin-bottom:6px;"><strong>Theme Anchor:</strong> ${esc(p.claim)}</div>` : ''}
+          ${p.usage_note ? `<div style="font-size:0.82rem; color:var(--accent); margin-bottom:6px;"><strong>Usage:</strong> ${esc(p.usage_note)}</div>` : ''}
+          <div class="passage-text">${esc(p.text)}</div>
+        </div>`;
+      }
+      html += `</div>`;
+      document.getElementById('explorerMain').innerHTML = html;
+    }
+
+    document.getElementById('showThemesBtn').onclick = () => { sidebarMode = 'themes'; renderSidebar(); };
+    document.getElementById('showTermsBtn').onclick = () => { sidebarMode = 'terms'; renderSidebar(); };
+
+    document.getElementById('explorerSidebar').onclick = async (e) => {
+      const btn = e.target.closest('.side-item');
+      if (!btn) return;
+      document.querySelectorAll('.side-item').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.theme) {
+        const r = await fetch(`/api/explore?theme=${encodeURIComponent(btn.dataset.theme)}`);
+        const d = await r.json();
+        renderExplorerCards(btn.dataset.theme, d.items);
+      } else if (btn.dataset.term) {
+        const r = await fetch(`/api/explore?term=${encodeURIComponent(btn.dataset.term)}`);
+        const d = await r.json();
+        renderExplorerCards(`Sanskrit Term: ${btn.dataset.term}`, d.items);
+      }
+    };
+
+    async function runCorpusSearch() {
+      const q = document.getElementById('expSearch').value.trim();
+      if (q.length < 2) return;
+      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=25`);
+      const d = await r.json();
+      renderExplorerCards(`Search: "${q}"`, d.hits);
+    }
+    document.getElementById('expSearchBtn').onclick = runCorpusSearch;
+    document.getElementById('expSearch').onkeydown = (e) => { if (e.key === 'Enter') runCorpusSearch(); };
+
+    (async () => {
+      const res = await fetch('/api/meta');
+      metaCache = await res.json();
+      const m = metaCache.manifest;
+      if (m && m.total_paragraphs) {
+        document.getElementById('corpusStats').textContent =
+          `Complete Works (Volumes 1–9 · ${m.total_documents.toLocaleString()} docs · ${m.total_paragraphs.toLocaleString()} canonical paragraphs · ${m.total_words.toLocaleString()} words)`;
+      }
+      renderSidebar();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Raw scrapes, SQLite build artifacts, large intermediate JSONL passes & model binaries
+# (All published splits and the 1.48 GB PEFT adapter live on Hugging Face Hub)
+data/raw/
+data/canonical/corpus.db
+data/canonical/corpus.db-journal
+data/canonical/corpus.jsonl
+data/canonical/documents.jsonl
+data/passes/
+data/final/data/*.parquet
+adapters/
+*.safetensors
+*.db
+*.db-journal
+*.tmp

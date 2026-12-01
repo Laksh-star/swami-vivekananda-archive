@@ -1,0 +1,11 @@
+{
+  "version": "2.0",
+  "parquet_rows": {
+    "corpus": 17396,
+    "sft_verified": 2526,
+    "dpo_pairs": 1172,
+    "benchmark": 500,
+    "benchmark_noisy_retrieval": 500,
+    "benchmark_closed_book": 500
+  }
+}

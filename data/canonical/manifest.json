@@ -1,0 +1,65 @@
+{
+  "source": "English Wikisource — The Complete Works of Swami Vivekananda (Volumes 1-9)",
+  "total_raw_pages": 1367,
+  "skipped_toc_or_stub_pages": 78,
+  "total_documents": 1289,
+  "total_paragraphs": 17396,
+  "total_words": 1468734,
+  "estimated_tokens": 1953416,
+  "leftover_wiki_templates": 0,
+  "section_type_counts": {
+    "conversation": 112,
+    "epistle": 744,
+    "lecture": 218,
+    "notes": 80,
+    "poem": 66,
+    "treatise": 69
+  },
+  "volumes": {
+    "1": {
+      "docs": 50,
+      "paragraphs": 1357,
+      "words": 164093
+    },
+    "2": {
+      "docs": 51,
+      "paragraphs": 868,
+      "words": 177770
+    },
+    "3": {
+      "docs": 69,
+      "paragraphs": 936,
+      "words": 182839
+    },
+    "4": {
+      "docs": 63,
+      "paragraphs": 1376,
+      "words": 160282
+    },
+    "5": {
+      "docs": 185,
+      "paragraphs": 2310,
+      "words": 159692
+    },
+    "6": {
+      "docs": 218,
+      "paragraphs": 2263,
+      "words": 153794
+    },
+    "7": {
+      "docs": 154,
+      "paragraphs": 2224,
+      "words": 164230
+    },
+    "8": {
+      "docs": 244,
+      "paragraphs": 2484,
+      "words": 154394
+    },
+    "9": {
+      "docs": 255,
+      "paragraphs": 3578,
+      "words": 151640
+    }
+  }
+}
