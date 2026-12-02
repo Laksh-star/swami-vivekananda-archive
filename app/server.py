@@ -1,4 +1,4 @@
-"""Verified Vivekananda — Study App & Quote Fact-Checker Backend (FastAPI).
+"""Swami Vivekananda Archive — Study App & Quote Fact-Checker Backend (FastAPI).
 
 Powered directly by:
   - data/canonical/corpus.db (17,396 canonical paragraphs, SQLite FTS5)
@@ -461,8 +461,8 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
     }
 
 
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/")
