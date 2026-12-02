@@ -5,6 +5,7 @@
 ### Verified Complete Works · Quote Fact-Checker · 3-Mode `Vivekananda-Bench` · `Inkling-2-Mini` LoRA
 
 <!-- Horizontal Status & Releases Bar -->
+[![Live App](https://img.shields.io/badge/Live%20App-swami--vivekananda--archive.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://swami-vivekananda-archive.vercel.app)
 [![Dataset v2.0](https://img.shields.io/badge/Dataset%20v2.0-vivekananda--complete--works--verified-B45309?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
 [![LoRA Adapter](https://img.shields.io/badge/PEFT%20LoRA%20v2.0-inkling--2--mini-047857?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
 [![Citations](https://img.shields.io/badge/Citations-100%25%20Verbatim%20Verified-065F46?style=for-the-badge)](src/verifier.py)
@@ -42,7 +43,7 @@
 
 ## Architecture Overview
 
-![Verified Vivekananda End-to-End Horizontal Architecture Overview](docs/architecture-overview.svg)
+![Swami Vivekananda Archive End-to-End Horizontal Architecture Overview](docs/architecture-overview.svg)
 
 > [!TIP]
 > For detailed sequence diagrams, SQLite FTS5 normalization rules, `StableReinforce` provenance contracts, and the *Forced-Quotation Hallucination* ablation, see **[ARCHITECTURE.md](ARCHITECTURE.md)**.
@@ -55,7 +56,7 @@
 | :--- | :--- | :--- | :--- |
 | **Hugging Face Dataset (`v1.0`, `v2.0`)** | [Laksh99/vivekananda-complete-works-verified](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified) | 6 zstd Parquet configs (**22,594 rows**, 11.1 MB): `corpus`, `sft_verified`, `dpo_pairs`, `benchmark`, `benchmark_noisy_retrieval`, `benchmark_closed_book` | Public Domain (`corpus`) / Apache 2.0 |
 | **Downloadable PEFT LoRA (`v2.0`)** | [Laksh99/inkling-2-mini-vivekananda-v2-lora](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora) | Rank-32 LoRA on `thinkingmachines/Inkling-2-Mini` (**1.48 GB** Safetensors via `save_weights_external()`) | Apache 2.0 |
-| **Study App & Quote Fact-Checker** | [`app/server.py`](app/server.py) · [`app/static/index.html`](app/static/index.html) | Local FastAPI web app (`http://127.0.0.1:8787`) with instant quote verifier, live Tinker LoRA Q&A, 9-volume explorer & built-in User Guide | Apache 2.0 |
+| **Swami Vivekananda Archive (Live App)** | [swami-vivekananda-archive.vercel.app](https://swami-vivekananda-archive.vercel.app) · [`app/server.py`](app/server.py) | Live Vercel FastAPI web app (also runs locally at `http://127.0.0.1:8787`) with instant quote verifier, live Tinker v2.1 LoRA Q&A, 9-volume explorer & built-in User Guide | Apache 2.0 |
 
 ![Hugging Face Dataset Viewer for Laksh99/vivekananda-complete-works-verified](docs/screenshots/01_hf_dataset_v2.png)
 
