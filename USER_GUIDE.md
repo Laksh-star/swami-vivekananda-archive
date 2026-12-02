@@ -1,6 +1,6 @@
-# User Guide — Verified Vivekananda Study App, Dataset & LoRA
+# User Guide — Swami Vivekananda Archive, Dataset & LoRA
 
-This guide covers how to use the **Verified Vivekananda** web application, interpret verification badges and canonical IDs, load the Hugging Face dataset in Python, and call or self-host the trained `Inkling-2-Mini` LoRA adapter.
+This guide covers how to use the **Swami Vivekananda Archive** web application, interpret verification badges and canonical IDs, load the Hugging Face dataset in Python, and call or self-host the trained `Inkling-2-Mini` LoRA adapter.
 
 ---
 

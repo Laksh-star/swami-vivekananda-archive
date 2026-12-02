@@ -1,8 +1,8 @@
 <div align="center">
 
-# Verified Vivekananda
+# Swami Vivekananda Archive
 
-### Verbatim-Verified Dataset Factory · 3-Mode `Vivekananda-Bench` · `Inkling-2-Mini` LoRA · Study App
+### Verified Complete Works · Quote Fact-Checker · 3-Mode `Vivekananda-Bench` · `Inkling-2-Mini` LoRA
 
 <!-- Horizontal Status & Releases Bar -->
 [![Dataset v2.0](https://img.shields.io/badge/Dataset%20v2.0-vivekananda--complete--works--verified-B45309?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)

@@ -13,12 +13,14 @@ import json
 import os
 import re
 import sys
+import threading
 import time
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -84,13 +86,59 @@ Write a crisp 2-4 sentence scholarly comparison explaining:
 - How the quote compares in wording or meaning to the closest authentic passages provided, citing exact [CW-...] IDs and verbatim substrings ONLY from the provided passages.
 Return ONLY valid JSON: {"analysis": "...", "citations": [{"paragraph_id": "CW-...", "quote": "exact verbatim substring from provided passages"}]}."""
 
-app = FastAPI(title="Verified Vivekananda — Study App & Quote Fact-Checker", version="1.0.0")
+app = FastAPI(title="Swami Vivekananda Archive — Verified Complete Works & Quote Fact-Checker", version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Invisible bot & spend guard (zero UX friction for normal readers)
+AI_ENABLED = os.environ.get("AI_ENABLED", "true").lower() not in ("0", "false", "no")
+MAX_AI_PER_IP_PER_HOUR = int(os.environ.get("MAX_AI_PER_IP_PER_HOUR", "30"))
+MAX_PAID_AI_PER_DAY = int(os.environ.get("MAX_PAID_AI_PER_DAY", "500"))
+
+_guard_lock = threading.Lock()
+_ip_hits: dict[str, deque[float]] = defaultdict(deque)
+_daily_paid_counter: dict[str, int] = {"day": "", "count": 0}
+
+
+def check_ai_guard(request: Request, requested_model_key: str) -> str:
+    """Enforce generous per-IP rate limit and silent daily paid fallback to $0 free tier."""
+    if not AI_ENABLED:
+        raise HTTPException(
+            status_code=503,
+            detail="AI analysis is temporarily paused. Local Quote Fact-Checking and the 9-Volume Explorer remain fully available.",
+        )
+    now = time.time()
+    xff = request.headers.get("x-forwarded-for", "")
+    client_ip = (xff.split(",")[0].strip() if xff else (request.client.host if request.client else "unknown"))
+    today = time.strftime("%Y-%m-%d", time.gmtime(now))
+
+    with _guard_lock:
+        dq = _ip_hits[client_ip]
+        cutoff = now - 3600.0
+        while dq and dq[0] < cutoff:
+            dq.popleft()
+        if len(dq) >= MAX_AI_PER_IP_PER_HOUR:
+            raise HTTPException(
+                status_code=429,
+                detail="Hourly AI question limit reached for this address. Instant Quote Fact-Checking and Corpus Search remain unlimited.",
+            )
+        dq.append(now)
+
+        if _daily_paid_counter["day"] != today:
+            _daily_paid_counter["day"] = today
+            _daily_paid_counter["count"] = 0
+
+        if requested_model_key != "inkling_2_mini_free":
+            if _daily_paid_counter["count"] >= MAX_PAID_AI_PER_DAY:
+                # Silently fall back to $0 free tier so UX stays uninterrupted
+                return "inkling_2_mini_free"
+            _daily_paid_counter["count"] += 1
+
+    return requested_model_key
 
 verifier = CorpusVerifier()
 concept_graph: dict[str, Any] = (
@@ -257,7 +305,7 @@ def api_explore(
 
 
 @app.post("/api/factcheck")
-def api_factcheck(req: FactCheckRequest) -> dict[str, Any]:
+def api_factcheck(req: FactCheckRequest, request: Request) -> dict[str, Any]:
     t0 = time.time()
     quote = req.quote.strip().strip('"').strip("'").strip("“”")
     if len(quote) < 10:
@@ -273,7 +321,8 @@ def api_factcheck(req: FactCheckRequest) -> dict[str, Any]:
     ai_block: dict[str, Any] | None = None
 
     if req.with_ai_analysis:
-        model_info_cfg = AVAILABLE_MODELS.get(req.model_key, AVAILABLE_MODELS["v2_1_lora"])
+        effective_key = check_ai_guard(request, req.model_key)
+        model_info_cfg = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["v2_1_lora"])
         model_id = model_info_cfg["id"]
         ctx_paras = [m["paragraph"] for m in exact_matches[:2]] + near_hits[:3]
         ctx_str = "\n\n".join(
@@ -329,7 +378,7 @@ def api_factcheck(req: FactCheckRequest) -> dict[str, Any]:
 
 
 @app.post("/api/ask")
-def api_ask(req: AskRequest) -> dict[str, Any]:
+def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
     t0 = time.time()
     question = req.question.strip()
     if len(question) < 6:
@@ -339,7 +388,8 @@ def api_ask(req: AskRequest) -> dict[str, Any]:
     if not passages:
         raise HTTPException(status_code=404, detail="No matching passages found in the Complete Works.")
 
-    model_cfg = AVAILABLE_MODELS.get(req.model_key, AVAILABLE_MODELS["v2_1_lora"])
+    effective_key = check_ai_guard(request, req.model_key)
+    model_cfg = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["v2_1_lora"])
     model_id = model_cfg["id"]
     ctx = "\n\n".join(
         f"[{p['id']}] (Vol. {p['volume']} | {p['section_type']} | {p['title']}) {p['text']}" for p in passages

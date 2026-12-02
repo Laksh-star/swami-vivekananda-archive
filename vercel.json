@@ -1,0 +1,15 @@
+{
+  "buildCommand": "python3 scripts/fetch_assets.py",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{data/canonical/corpus.db,data/canonical/manifest.json,data/passes/pass2_index/concept_graph.json,app/static/index.html}"
+    }
+  }
+}

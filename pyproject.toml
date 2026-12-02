@@ -1,17 +1,22 @@
 [project]
 name = "vivekananda-tinker-dataset"
-version = "0.1.0"
-description = "Verbatim-verified dataset, DPO preference split, Vivekananda-Bench, and citation-faithful Inkling-2-Mini LoRA built on Tinker from The Complete Works of Swami Vivekananda."
-requires-python = ">=3.11"
+version = "0.2.0"
+description = "Swami Vivekananda Archive — Verbatim-verified dataset, Vivekananda-Bench v2, Inkling-2-Mini LoRA, and FastAPI Study App."
+requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
     "openai>=1.60.0",
     "httpx>=0.27.0",
     "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+pipeline = [
     "pyarrow>=17.0.0",
     "tinker",
     "tinker-cookbook",
     "tqdm>=4.66.0",
     "beautifulsoup4>=4.12.0",
-    "mwparserfromhell>=0.6.6",
     "datasketch>=1.6.5",
 ]

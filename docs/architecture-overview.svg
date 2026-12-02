@@ -38,7 +38,7 @@
   <rect x="0" y="0" width="1200" height="6" fill="#B45309" rx="3"/>
 
   <!-- Header -->
-  <text x="34" y="42" class="title">Verified Vivekananda — End-to-End Architecture</text>
+  <text x="34" y="42" class="title">Swami Vivekananda Archive — End-to-End Architecture</text>
   <text x="34" y="64" class="subtitle">9 Public-Domain Volumes  →  Deterministic Exact-Quote Verifier  →  Tinker Multi-Model &amp; StableReinforce RL  →  Hugging Face + Live Study App</text>
 
   <!-- Horizontal Stage Progress Track -->
@@ -120,7 +120,7 @@
   <text x="946" y="266" class="body" font-size="11">Apache 2.0 · Mac / Tinker API</text>
 
   <rect x="934" y="288" width="216" height="52" class="card"/>
-  <text x="946" y="308" class="card-title" font-size="12.5">Verified Vivekananda App</text>
+  <text x="946" y="308" class="card-title" font-size="12.5">Swami Vivekananda Archive</text>
   <text x="946" y="326" class="body" font-size="11">Fact-Check · Q&amp;A · Explorer · Help</text>
 
   <!-- ==================== BOTTOM HORIZONTAL TOOLS & STACK BAR ==================== -->

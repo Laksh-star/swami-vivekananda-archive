@@ -155,7 +155,9 @@ class CorpusVerifier:
     def conn(self) -> sqlite3.Connection:
         c = getattr(self._local, "conn", None)
         if c is None:
-            c = sqlite3.connect(str(self.db_path))
+            # Open in immutable read-only URI mode so SQLite works on read-only serverless filesystems (e.g. Vercel)
+            uri = f"file:{self.db_path}?mode=ro&immutable=1"
+            c = sqlite3.connect(uri, uri=True)
             c.row_factory = sqlite3.Row
             self._local.conn = c
         return c

@@ -1,5 +1,6 @@
 .env
 .venv/
+.vercel/
 __pycache__/
 *.pyc
 .DS_Store
@@ -18,3 +19,5 @@ adapters/
 *.db
 *.db-journal
 *.tmp
+.vercel
+.env*
