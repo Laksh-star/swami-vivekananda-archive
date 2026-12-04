@@ -62,6 +62,52 @@ AVAILABLE_MODELS = {
     },
 }
 
+SUPPORTED_LANGUAGES: dict[str, dict[str, str]] = {
+    "en": {"name": "English", "native": "English", "script": "Latin"},
+    "hi": {"name": "Hindi", "native": "हिन्दी", "script": "Devanagari"},
+    "bn": {"name": "Bengali", "native": "বাংলা", "script": "Bengali"},
+    "ta": {"name": "Tamil", "native": "தமிழ்", "script": "Tamil"},
+    "te": {"name": "Telugu", "native": "తెలుగు", "script": "Telugu"},
+    "kn": {"name": "Kannada", "native": "ಕನ್ನಡ", "script": "Kannada"},
+    "ml": {"name": "Malayalam", "native": "മലയാളം", "script": "Malayalam"},
+    "mr": {"name": "Marathi", "native": "मराठी", "script": "Devanagari"},
+    "gu": {"name": "Gujarati", "native": "ગુજરાતી", "script": "Gujarati"},
+}
+
+INDIC_SCRIPT_RANGES: list[tuple[int, int, str]] = [
+    (0x0900, 0x097F, "hi"),  # Devanagari (Hindi / Marathi)
+    (0x0980, 0x09FF, "bn"),  # Bengali
+    (0x0A80, 0x0AFF, "gu"),  # Gujarati
+    (0x0B80, 0x0BFF, "ta"),  # Tamil
+    (0x0C00, 0x0C7F, "te"),  # Telugu
+    (0x0C80, 0x0CFF, "kn"),  # Kannada
+    (0x0D00, 0x0D7F, "ml"),  # Malayalam
+]
+
+
+def detect_script_language(text: str, ui_lang: str = "en") -> str:
+    """Detect whether text is written in one of the supported Indian scripts."""
+    counts: dict[str, int] = defaultdict(int)
+    for ch in text:
+        cp = ord(ch)
+        for lo, hi, code in INDIC_SCRIPT_RANGES:
+            if lo <= cp <= hi:
+                counts[code] += 1
+                break
+    if not counts:
+        return "en"
+    best_code, best_cnt = max(counts.items(), key=lambda kv: kv[1])
+    if best_cnt < 3:
+        return "en"
+    if best_code == "hi" and ui_lang == "mr":
+        return "mr"
+    return best_code
+
+
+_bridge_cache: dict[tuple[str, str, str], dict[str, str]] = {}
+_translation_cache: dict[tuple[str, str], str] = {}
+_cache_lock = threading.Lock()
+
 STOPWORDS = {
     "what", "does", "swami", "vivekananda", "about", "with", "that", "this", "from", "have",
     "which", "their", "there", "these", "those", "between", "through", "where", "when", "whom",
@@ -156,6 +202,91 @@ def get_tinker_client() -> OpenAI:
     return OpenAI(base_url=TINKER_BASE_URL, api_key=key, timeout=90.0)
 
 
+def bridge_to_english(text: str, src_lang: str, request: Request, kind: str = "quote") -> dict[str, str]:
+    """Translate an Indian-language quote/question into English + FTS5 search keywords."""
+    cache_key = (kind, src_lang, text.strip())
+    with _cache_lock:
+        if cache_key in _bridge_cache:
+            return _bridge_cache[cache_key]
+
+    lang_info = SUPPORTED_LANGUAGES.get(src_lang, SUPPORTED_LANGUAGES["hi"])
+    effective_key = check_ai_guard(request, "inkling_2_small")
+    model_id = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["inkling_2_small"])["id"]
+    client = get_tinker_client()
+    sys_msg = (
+        "You are a precise translator for The Complete Works of Swami Vivekananda (English canonical edition). "
+        "Translate the user's input from "
+        f"{lang_info['name']} ({lang_info['native']}) into faithful, natural 19th/early-20th-century scholarly English "
+        "matching Vivekananda's vocabulary (e.g., Arise, awake, stop not till the goal is reached; Strength is life, weakness is death; Maya, Atman, Brahman, Karma Yoga, renunciation). "
+        'Return ONLY valid JSON: {"english": "faithful English translation", "keywords": "4 to 7 distinctive English search keywords"}.'
+    )
+    resp = client.chat.completions.create(
+        model=model_id,
+        messages=[{"role": "system", "content": sys_msg}, {"role": "user", "content": text}],
+        temperature=0.0,
+        max_tokens=400,
+        reasoning_effort="low",
+    )
+    raw = resp.choices[0].message.content or ""
+    try:
+        parsed = extract_json_payload(raw)
+        result = {
+            "english": str(parsed.get("english") or text).strip(),
+            "keywords": str(parsed.get("keywords") or parsed.get("english") or text).strip(),
+        }
+    except Exception:
+        cleaned = raw.strip() or text
+        result = {"english": cleaned, "keywords": cleaned}
+
+    with _cache_lock:
+        if len(_bridge_cache) > 256:
+            _bridge_cache.clear()
+        _bridge_cache[cache_key] = result
+    return result
+
+
+def audit_multilingual_answer(answer: str, citations: list[Any]) -> dict[str, Any]:
+    """Deterministic citation & verbatim English quote audit for non-English answers."""
+    errors: list[str] = []
+    valid_citations = 0
+    verified_quotes = 0
+    cited_ids_in_answer = set(CITE_ID_RE.findall(answer))
+
+    if len(answer.strip()) < 30:
+        errors.append("Answer too short.")
+    for cid in cited_ids_in_answer:
+        if not verifier.get_paragraph(cid):
+            errors.append(f"Non-existent paragraph ID in answer: {cid}")
+
+    for c in citations:
+        if not isinstance(c, dict):
+            continue
+        cid = str(c.get("paragraph_id", "")).strip()
+        q = str(c.get("quote", "")).strip()
+        p = verifier.get_paragraph(cid)
+        if not p:
+            errors.append(f"Non-existent paragraph_id: {cid}")
+            continue
+        valid_citations += 1
+        if q:
+            if match_quote_in_text(q, p["text"]):
+                verified_quotes += 1
+            else:
+                errors.append(f"Quote mismatch for {cid}: '{q[:80]}'")
+
+    if valid_citations == 0:
+        errors.append("Answer has zero valid corpus citations.")
+    if verified_quotes == 0:
+        errors.append("Answer has zero verbatim-verified English source quotes.")
+
+    return {
+        "passed": len(errors) == 0,
+        "valid_citations": valid_citations,
+        "verified_quotes": verified_quotes,
+        "errors": errors,
+    }
+
+
 def fts_search(query: str, limit: int = 10, volume: int | None = None, diverse_volumes: bool = False) -> list[dict]:
     norm_q = strip_diacritics(normalize_for_match(query))
     toks = [t for t in norm_q.split() if len(t) >= 3 and t not in STOPWORDS]
@@ -238,6 +369,7 @@ class FactCheckRequest(BaseModel):
     quote: str
     with_ai_analysis: bool = False
     model_key: str = "v2_1_lora"
+    lang: str = "en"
 
 
 class AskRequest(BaseModel):
@@ -245,6 +377,12 @@ class AskRequest(BaseModel):
     model_key: str = "v2_1_lora"
     top_k: int = 10
     volume: int | None = None
+    lang: str = "en"
+
+
+class TranslatePassageRequest(BaseModel):
+    paragraph_id: str
+    lang: str
 
 
 @app.get("/api/meta")
@@ -260,6 +398,7 @@ def api_meta() -> dict[str, Any]:
     return {
         "manifest": manifest,
         "models": AVAILABLE_MODELS,
+        "languages": SUPPORTED_LANGUAGES,
         "themes": themes,
         "sanskrit_terms": terms,
         "hf_dataset_url": "https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified",
@@ -272,14 +411,86 @@ def api_paragraph(pid: str, window: int = Query(default=1, ge=0, le=3)) -> dict[
     return get_neighbor_paragraphs(pid, window=window)
 
 
+@app.post("/api/translate-passage")
+def api_translate_passage(req: TranslatePassageRequest, request: Request) -> dict[str, Any]:
+    lang = req.lang if req.lang in SUPPORTED_LANGUAGES else "en"
+    if lang == "en":
+        raise HTTPException(status_code=400, detail="Select a non-English target language to translate.")
+    para = verifier.get_paragraph(req.paragraph_id.strip())
+    if not para:
+        raise HTTPException(status_code=404, detail=f"Paragraph {req.paragraph_id} not found.")
+
+    cache_key = (para["id"], lang)
+    lang_info = SUPPORTED_LANGUAGES[lang]
+    with _cache_lock:
+        if cache_key in _translation_cache:
+            return {
+                "paragraph_id": para["id"],
+                "lang": lang,
+                "lang_name": lang_info["name"],
+                "native_name": lang_info["native"],
+                "translation": _translation_cache[cache_key],
+                "cached": True,
+            }
+
+    effective_key = check_ai_guard(request, "inkling_2_small")
+    model_id = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["inkling_2_small"])["id"]
+    client = get_tinker_client()
+    sys_msg = (
+        f"You are a dignified literary translator translating a canonical paragraph from The Complete Works of Swami Vivekananda "
+        f"into faithful, natural {lang_info['name']} ({lang_info['native']}). "
+        "Preserve Swami Vivekananda's philosophical tone and traditional Vedanta/Sanskrit terms (Atman, Brahman, Maya, Karma Yoga, etc.) accurately. "
+        "Output ONLY the translated paragraph text with no preamble, notes, or markdown."
+    )
+    resp = client.chat.completions.create(
+        model=model_id,
+        messages=[{"role": "system", "content": sys_msg}, {"role": "user", "content": para["text"]}],
+        temperature=0.1,
+        max_tokens=1400,
+        reasoning_effort="low",
+    )
+    translated = (resp.choices[0].message.content or "").strip()
+    if not translated:
+        raise HTTPException(status_code=502, detail="Translation model returned an empty response.")
+
+    with _cache_lock:
+        if len(_translation_cache) > 256:
+            _translation_cache.clear()
+        _translation_cache[cache_key] = translated
+
+    return {
+        "paragraph_id": para["id"],
+        "lang": lang,
+        "lang_name": lang_info["name"],
+        "native_name": lang_info["native"],
+        "translation": translated,
+        "cached": False,
+    }
+
+
 @app.get("/api/search")
 def api_search(
+    request: Request,
     q: str = Query(..., min_length=2),
     volume: int | None = Query(default=None, ge=1, le=9),
     limit: int = Query(default=20, ge=1, le=50),
+    lang: str = Query(default="en"),
 ) -> dict[str, Any]:
-    hits = fts_search(q, limit=limit, volume=volume, diverse_volumes=False)
-    return {"query": q, "volume": volume, "count": len(hits), "hits": hits}
+    detected = detect_script_language(q, lang)
+    search_q = q
+    translated_query: str | None = None
+    if detected != "en":
+        bridged = bridge_to_english(q, detected, request, kind="search")
+        search_q = bridged["keywords"] or bridged["english"]
+        translated_query = search_q
+    hits = fts_search(search_q, limit=limit, volume=volume, diverse_volumes=False)
+    return {
+        "query": q,
+        "translated_query": translated_query,
+        "volume": volume,
+        "count": len(hits),
+        "hits": hits,
+    }
 
 
 @app.get("/api/explore")
@@ -308,37 +519,88 @@ def api_explore(
 def api_factcheck(req: FactCheckRequest, request: Request) -> dict[str, Any]:
     t0 = time.time()
     quote = req.quote.strip().strip('"').strip("'").strip("“”")
-    if len(quote) < 10:
-        raise HTTPException(status_code=400, detail="Please enter at least 10 characters to fact-check.")
+    if len(quote) < 6:
+        raise HTTPException(status_code=400, detail="Please enter a longer quote to fact-check.")
 
-    exact_ids = verifier.find_quote_anywhere(quote, limit=5)
-    exact_matches = [get_neighbor_paragraphs(pid, window=1) for pid in exact_ids]
+    ui_lang = req.lang if req.lang in SUPPORTED_LANGUAGES else "en"
+    detected_lang = detect_script_language(quote, ui_lang)
+    response_lang = ui_lang if ui_lang != "en" else detected_lang
+    translated_english: str | None = None
 
-    # Always pull closest authentic passages via FTS5 for context/contrast
-    near_hits = [h for h in fts_search(quote, limit=5, diverse_volumes=True) if h["id"] not in set(exact_ids)][:3]
+    if detected_lang == "en":
+        if len(quote) < 10:
+            raise HTTPException(status_code=400, detail="Please enter at least 10 characters to fact-check.")
+        exact_ids = verifier.find_quote_anywhere(quote, limit=5)
+        exact_matches = [get_neighbor_paragraphs(pid, window=1) for pid in exact_ids]
+        near_hits = [h for h in fts_search(quote, limit=5, diverse_volumes=True) if h["id"] not in set(exact_ids)][:3]
+        verdict = "verified" if exact_matches else "not_found"
+    else:
+        # Cross-lingual verification: bridge Indian-language quote to canonical English corpus
+        bridged = bridge_to_english(quote, detected_lang, request, kind="quote")
+        translated_english = bridged["english"]
+        exact_ids = verifier.find_quote_anywhere(translated_english, limit=5)
+        exact_matches = [get_neighbor_paragraphs(pid, window=1) for pid in exact_ids]
+        near_hits = [
+            h
+            for h in fts_search(
+                f"{translated_english} {bridged['keywords']}",
+                limit=6,
+                diverse_volumes=True,
+            )
+            if h["id"] not in set(exact_ids)
+        ][:4]
+        verdict = "translated_verified" if exact_matches else "not_found"
 
-    verdict = "verified" if exact_matches else "not_found"
     ai_block: dict[str, Any] | None = None
+    run_ai = req.with_ai_analysis or (detected_lang != "en")
 
-    if req.with_ai_analysis:
-        effective_key = check_ai_guard(request, req.model_key)
+    if run_ai:
+        preferred_model = "inkling_2_small" if (detected_lang != "en" or response_lang != "en") else req.model_key
+        effective_key = check_ai_guard(request, preferred_model)
         model_info_cfg = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["v2_1_lora"])
         model_id = model_info_cfg["id"]
         ctx_paras = [m["paragraph"] for m in exact_matches[:2]] + near_hits[:3]
         ctx_str = "\n\n".join(
             f"[{p['id']}] (Vol. {p['volume']} | {p['title']}) {p['text']}" for p in ctx_paras
         )
-        usr = (
-            f'SUBMITTED QUOTE: "{quote}"\n'
-            f"DETERMINISTIC FULL-CORPUS VERDICT (all 17,396 paragraphs): "
-            f"{'VERIFIED VERBATIM at ' + ', '.join(exact_ids) if exact_matches else 'NOT FOUND VERBATIM anywhere in the 9-volume Complete Works.'}\n\n"
-            f"RELEVANT AUTHENTIC PASSAGES:\n{ctx_str or '(none found)'}"
+        lang_info = SUPPORTED_LANGUAGES.get(response_lang, SUPPORTED_LANGUAGES["en"])
+        lang_directive = (
+            f"Write the 'analysis' field clearly and naturally in {lang_info['name']} ({lang_info['native']}). "
+            "Keep every 'quote' inside 'citations' as an EXACT character-for-character verbatim ENGLISH substring from the provided canonical passages."
+            if response_lang != "en"
+            else ""
         )
+
+        if detected_lang != "en":
+            sys_prompt = (
+                "You are a textual scholar fact-checking an Indian-language quote attributed to Swami Vivekananda "
+                "against the canonical 9-volume English Complete Works.\n"
+                "Judge STRICTLY whether the submitted quote is a genuine translation/direct rendition of one of the provided canonical passages:\n"
+                '- Set "authentic_translation": true ONLY if the provided passages contain the exact corresponding Vivekananda saying/sentence (even with slight translation wording differences).\n'
+                '- Set "authentic_translation": false for modern internet/WhatsApp misattributions, generic self-help slogans, or loose unrelated themes.\n'
+                f"{lang_directive}\n"
+                'Return ONLY valid JSON: {"authentic_translation": true/false, "analysis": "2-4 sentence scholarly verdict & comparison", "citations": [{"paragraph_id": "CW-...", "quote": "exact verbatim ENGLISH substring from provided passages"}]}.'
+            )
+            usr = (
+                f'SUBMITTED QUOTE ({SUPPORTED_LANGUAGES[detected_lang]["name"]}): "{quote}"\n'
+                f'ENGLISH TRANSLATION BRIDGE: "{translated_english}"\n'
+                f"DIRECT ENGLISH SUBSTRING MATCH: {'YES at ' + ', '.join(exact_ids) if exact_matches else 'NO direct exact substring match'}\n\n"
+                f"CLOSEST CANONICAL ENGLISH PASSAGES:\n{ctx_str or '(none found)'}"
+            )
+        else:
+            sys_prompt = f"{FACTCHECK_AI_SYSTEM}\n{lang_directive}".strip()
+            usr = (
+                f'SUBMITTED QUOTE: "{quote}"\n'
+                f"DETERMINISTIC FULL-CORPUS VERDICT (all 17,396 paragraphs): "
+                f"{'VERIFIED VERBATIM at ' + ', '.join(exact_ids) if exact_matches else 'NOT FOUND VERBATIM anywhere in the 9-volume Complete Works.'}\n\n"
+                f"RELEVANT AUTHENTIC PASSAGES:\n{ctx_str or '(none found)'}"
+            )
+
         client = get_tinker_client()
         resp = client.chat.completions.create(
             model=model_id,
-            messages=[{"role": "system", "content": FACTCHECK_AI_SYSTEM}, {"role": "user", "content": usr}],
-            temperature=0.2,
+            messages=[{"role": "system", "content": sys_prompt}, {"role": "user", "content": usr}],
+            temperature=0.15,
             max_tokens=1600,
             reasoning_effort="low",
         )
@@ -347,10 +609,24 @@ def api_factcheck(req: FactCheckRequest, request: Request) -> dict[str, Any]:
             parsed = extract_json_payload(raw)
             analysis = str(parsed.get("analysis", raw))
             cites = parsed.get("citations") or []
+            if detected_lang != "en" and not exact_matches and parsed.get("authentic_translation") is True:
+                # Only upgrade to translated_verified if at least one cited English passage is verified
+                has_valid_cite = any(
+                    isinstance(c, dict)
+                    and verifier.get_paragraph(str(c.get("paragraph_id", "")).strip())
+                    and match_quote_in_text(
+                        str(c.get("quote", "")).strip(),
+                        verifier.get_paragraph(str(c.get("paragraph_id", "")).strip())["text"],
+                    )
+                    for c in cites
+                )
+                if has_valid_cite:
+                    verdict = "translated_verified"
         except Exception:
             analysis = raw
             cites = []
-        # Deterministically audit AI's contrasting citations
+
+        # Deterministically audit AI's canonical English citations
         verified_cites = []
         for c in cites:
             if not isinstance(c, dict):
@@ -364,11 +640,14 @@ def api_factcheck(req: FactCheckRequest, request: Request) -> dict[str, Any]:
             "model_label": model_info_cfg["label"],
             "analysis": analysis,
             "citations": verified_cites,
+            "response_lang": response_lang,
         }
 
     return {
         "quote": quote,
         "verdict": verdict,
+        "detected_lang": detected_lang,
+        "translated_english": translated_english,
         "exact_match_count": len(exact_matches),
         "exact_matches": exact_matches,
         "closest_authentic": near_hits,
@@ -384,11 +663,27 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
     if len(question) < 6:
         raise HTTPException(status_code=400, detail="Please enter a longer question.")
 
-    passages = fts_search(question, limit=req.top_k, volume=req.volume, diverse_volumes=(req.volume is None))
+    ui_lang = req.lang if req.lang in SUPPORTED_LANGUAGES else "en"
+    detected_lang = detect_script_language(question, ui_lang)
+    target_lang = ui_lang if ui_lang != "en" else detected_lang
+    search_question = question
+    translated_question: str | None = None
+
+    if detected_lang != "en":
+        bridged = bridge_to_english(question, detected_lang, request, kind="question")
+        search_question = f"{bridged['english']} {bridged['keywords']}"
+        translated_question = bridged["english"]
+
+    passages = fts_search(search_question, limit=req.top_k, volume=req.volume, diverse_volumes=(req.volume is None))
     if not passages:
         raise HTTPException(status_code=404, detail="No matching passages found in the Complete Works.")
 
-    effective_key = check_ai_guard(request, req.model_key)
+    # Prefer Inkling-2-Small (594B) when synthesizing in Indic scripts if user kept default English LoRA
+    requested_model = req.model_key
+    if target_lang != "en" and requested_model == "v2_1_lora":
+        requested_model = "inkling_2_small"
+
+    effective_key = check_ai_guard(request, requested_model)
     model_cfg = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["v2_1_lora"])
     model_id = model_cfg["id"]
     ctx = "\n\n".join(
@@ -396,10 +691,22 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
     )
     user_prompt = f"RETRIEVED CANONICAL PASSAGES:\n{ctx}\n\nQUESTION:\n{question}"
 
+    sys_prompt = QA_SYSTEM_PROMPT
+    if target_lang != "en":
+        lang_info = SUPPORTED_LANGUAGES[target_lang]
+        sys_prompt = (
+            f"{QA_SYSTEM_PROMPT}\n"
+            f"LANGUAGE RULE:\n"
+            f"- Write the 'answer' field naturally, fluently, and scholarly in {lang_info['name']} ({lang_info['native']}).\n"
+            f"- Keep inline citation IDs exact as [CW-V#-###-P####].\n"
+            f"- Do NOT place translated paraphrases inside straight double quotes \"\" in the {lang_info['name']} prose.\n"
+            f"- Every 'quote' in the 'citations' array MUST remain an EXACT CHARACTER-FOR-CHARACTER VERBATIM ENGLISH SUBSTRING from the cited canonical passage so our deterministic verifier can audit it."
+        )
+
     client = get_tinker_client()
     resp = client.chat.completions.create(
         model=model_id,
-        messages=[{"role": "system", "content": QA_SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}],
+        messages=[{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
         temperature=0.2,
         max_tokens=2400,
         reasoning_effort="low",
@@ -413,15 +720,24 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
         answer = raw
         citations = []
 
-    # Run deterministic CorpusVerifier live on the model output!
-    audit = verifier.audit_row(
-        {
-            "bucket": "qa",
-            "question": question,
-            "answer": answer,
-            "citations": citations,
+    # Run deterministic verifier live on the model output!
+    if target_lang == "en":
+        audit_obj = verifier.audit_row(
+            {
+                "bucket": "qa",
+                "question": question,
+                "answer": answer,
+                "citations": citations,
+            }
+        )
+        audit_dict = {
+            "passed": audit_obj.passed,
+            "valid_citations": audit_obj.valid_citations,
+            "verified_quotes": audit_obj.verified_quotes,
+            "errors": audit_obj.errors,
         }
-    )
+    else:
+        audit_dict = audit_multilingual_answer(answer, citations)
 
     enriched_citations = []
     for c in citations:
@@ -444,15 +760,12 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
 
     return {
         "question": question,
+        "translated_question": translated_question,
+        "target_lang": target_lang,
         "model_label": model_cfg["label"],
         "answer": answer,
         "citations": enriched_citations,
-        "audit": {
-            "passed": audit.passed,
-            "valid_citations": audit.valid_citations,
-            "verified_quotes": audit.verified_quotes,
-            "errors": audit.errors,
-        },
+        "audit": audit_dict,
         "retrieved_passages": [
             {"id": p["id"], "volume": p["volume"], "title": p["title"], "section_type": p["section_type"], "text": p["text"]}
             for p in passages

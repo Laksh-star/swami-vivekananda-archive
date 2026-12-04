@@ -4,6 +4,8 @@
 
 ### Verified Complete Works · Quote Fact-Checker · 3-Mode `Vivekananda-Bench` · `Inkling-2-Mini` LoRA
 
+🌐 **English** · [हिन्दी](docs/i18n/README.hi.md) · [বাংলা](docs/i18n/README.bn.md) · [தமிழ்](docs/i18n/README.ta.md) · [తెలుగు](docs/i18n/README.te.md) · [ಕನ್ನಡ](docs/i18n/README.kn.md) · [മലയാളം](docs/i18n/README.ml.md) · [मराठी](docs/i18n/README.mr.md) · [ગુજરાતી](docs/i18n/README.gu.md)
+
 <!-- Horizontal Status & Releases Bar -->
 [![Live App](https://img.shields.io/badge/Live%20App-swami--vivekananda--archive.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://swami-vivekananda-archive.vercel.app)
 [![Dataset v2.0](https://img.shields.io/badge/Dataset%20v2.0-vivekananda--complete--works--verified-B45309?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)

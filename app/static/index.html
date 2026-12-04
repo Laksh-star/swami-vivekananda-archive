@@ -90,6 +90,47 @@
       transition: border-color 0.15s;
     }
     .pill-link:hover { border-color: var(--accent); color: var(--accent); }
+    .lang-select {
+      width: auto;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      cursor: pointer;
+    }
+    .lang-select:focus { border-color: var(--accent); }
+    .bridge-note {
+      font-size: 0.82rem;
+      color: #78350f;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+    .drawer-translate-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+    }
+    .translated-card {
+      border: 1px solid #fcd34d;
+      border-left: 3.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fffbeb;
+      margin-bottom: 14px;
+    }
 
     .tabs-bar {
       max-width: 1120px;
@@ -596,10 +637,21 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <h1><span class="brand-dot"></span> Swami Vivekananda Archive</h1>
+        <h1><span class="brand-dot"></span> <span id="brandTitle">Swami Vivekananda Archive</span></h1>
         <p id="corpusStats">Verified Complete Works (Volumes 1–9 · 17,396 canonical paragraphs · Quote Fact-Checker &amp; Cross-Volume Study)</p>
       </div>
       <div class="header-badges">
+        <select id="langSelect" class="lang-select" aria-label="Select language">
+          <option value="en">🌐 English</option>
+          <option value="hi">🌐 हिन्दी (Hindi)</option>
+          <option value="bn">🌐 বাংলা (Bengali)</option>
+          <option value="ta">🌐 தமிழ் (Tamil)</option>
+          <option value="te">🌐 తెలుగు (Telugu)</option>
+          <option value="kn">🌐 ಕನ್ನಡ (Kannada)</option>
+          <option value="ml">🌐 മലയാളം (Malayalam)</option>
+          <option value="mr">🌐 मराठी (Marathi)</option>
+          <option value="gu">🌐 ગુજરાતી (Gujarati)</option>
+        </select>
         <button class="pill-link" id="openHelpBtn" style="cursor:pointer;">? User Guide</button>
         <a class="pill-link" href="https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified" target="_blank">HF Dataset v2.0</a>
         <a class="pill-link" href="https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora" target="_blank">Inkling-2-Mini LoRA</a>
@@ -610,19 +662,19 @@
   <section class="hero-wrap" aria-label="Archive Introduction">
     <div class="hero-card">
       <div class="hero-copy">
-        <div class="hero-kicker">The Complete Works · Volumes I–IX · 1893–1902</div>
-        <blockquote class="hero-quote">“Arise, awake, and stop not till the goal is reached.”</blockquote>
+        <div class="hero-kicker" id="heroKicker">The Complete Works · Volumes I–IX · 1893–1902</div>
+        <blockquote class="hero-quote" id="heroQuote">“Arise, awake, and stop not till the goal is reached.”</blockquote>
         <div class="hero-attrib">
-          <span>— Swami Vivekananda, <em>The Mission of the Vedanta</em> (Vol. 3)</span>
+          <span id="heroAttrib">— Swami Vivekananda, The Mission of the Vedanta (Vol. 3)</span>
           <button class="cite-chip" data-pid="CW-V3-033-P0024" data-quote="Arise, awake, and stop not till the goal is reached.">CW-V3-033-P0024</button>
         </div>
-        <p class="hero-lead">
+        <p class="hero-lead" id="heroLead">
           Verify attributed quotes in milliseconds, explore 317 Sanskrit &amp; Vedanta concepts across all nine volumes, and run cross-volume scholar Q&amp;A where every citation is audited character-for-character against the canonical text.
         </p>
         <div class="hero-stats">
-          <span class="hero-stat-pill">9 Volumes · 1,289 Works</span>
-          <span class="hero-stat-pill">17,396 Canonical Paragraphs</span>
-          <span class="hero-stat-pill">100% Verbatim Audited</span>
+          <span class="hero-stat-pill" id="heroStat1">9 Volumes · 1,289 Works</span>
+          <span class="hero-stat-pill" id="heroStat2">17,396 Canonical Paragraphs</span>
+          <span class="hero-stat-pill" id="heroStat3">100% Verbatim Audited</span>
         </div>
       </div>
       <div class="hero-portrait-wrap">
@@ -638,29 +690,29 @@
   </section>
 
   <nav class="tabs-bar">
-    <button class="tab-btn active" data-tab="factcheck">Quote Fact-Checker</button>
-    <button class="tab-btn" data-tab="qa">Cross-Volume Scholar Q&amp;A</button>
-    <button class="tab-btn" data-tab="explore">9-Volume &amp; Sanskrit Explorer</button>
-    <button class="tab-btn" data-tab="help">User Guide &amp; Help</button>
+    <button class="tab-btn active" data-tab="factcheck" id="tabBtnFactcheck">Quote Fact-Checker</button>
+    <button class="tab-btn" data-tab="qa" id="tabBtnQa">Cross-Volume Scholar Q&amp;A</button>
+    <button class="tab-btn" data-tab="explore" id="tabBtnExplore">9-Volume &amp; Sanskrit Explorer</button>
+    <button class="tab-btn" data-tab="help" id="tabBtnHelp">User Guide &amp; Help</button>
   </nav>
 
   <main>
     <!-- TAB 1: QUOTE FACT-CHECKER -->
     <section id="tab-factcheck" class="tab-panel active">
       <div class="card">
-        <h2>Is This Swami Vivekananda Quote Authentic?</h2>
-        <p class="subtitle">Checks character-for-character against all 17,396 paragraphs across Volumes 1–9 of <em>The Complete Works</em> in milliseconds, then surfaces the closest authentic passages.</p>
-        <textarea id="fcInput" rows="3" placeholder="Paste any quote attributed to Swami Vivekananda..."></textarea>
+        <h2 id="fcTitle">Is This Swami Vivekananda Quote Authentic?</h2>
+        <p class="subtitle" id="fcSubtitle">Paste a quote in English or any major Indian language. English quotes are checked verbatim across all 17,396 paragraphs in milliseconds; Indian-language quotes are cross-lingually verified against the canonical English Complete Works.</p>
+        <textarea id="fcInput" rows="3" placeholder="Paste any quote attributed to Swami Vivekananda (English or any Indian language)..."></textarea>
         <div class="controls-row">
           <div class="controls-left">
             <label class="checkbox-lbl">
               <input type="checkbox" id="fcAiToggle" />
-              Also ask Tinker v2.1 LoRA to compare &amp; contextualize
+              <span id="fcAiToggleText">Also ask Tinker AI to compare &amp; contextualize</span>
             </label>
           </div>
           <button class="btn" id="fcSubmit">Verify Quote</button>
         </div>
-        <div class="examples-row">
+        <div class="examples-row" id="fcExamplesRow">
           <button class="chip-btn fc-example" data-quote="Arise, awake, and stop not till the goal is reached."><span class="chip-tag real">Real</span>"Arise, awake, and stop not..."</button>
           <button class="chip-btn fc-example" data-quote="Strength is life, weakness is death."><span class="chip-tag real">Real</span>"Strength is life, weakness is death."</button>
           <button class="chip-btn fc-example" data-quote="Talk to yourself once in a day, otherwise you may miss meeting an intelligent person in this world."><span class="chip-tag fake">Viral Trap</span>"Talk to yourself once in a day..."</button>
@@ -673,8 +725,8 @@
     <!-- TAB 2: CROSS-VOLUME SCHOLAR Q&A -->
     <section id="tab-qa" class="tab-panel">
       <div class="card">
-        <h2>Cross-Volume Scholar Q&amp;A (Live Verifier-Audited)</h2>
-        <p class="subtitle">Retrieves diverse passages across Volumes 1–9, generates a scholarly answer via your live Tinker model, and audits every inline <code>[CW-...]</code> quote deterministically before displaying.</p>
+        <h2 id="qaTitle">Cross-Volume Scholar Q&amp;A (Live Verifier-Audited)</h2>
+        <p class="subtitle" id="qaSubtitle">Ask in English or any major Indian language. Retrieves diverse passages across Volumes 1–9, answers in your chosen language, and audits every [CW-...] canonical English quote deterministically before displaying.</p>
         <textarea id="qaInput" rows="3" placeholder="Ask a philosophical, historical, or cross-volume question about Swami Vivekananda's works..."></textarea>
         <div class="controls-row">
           <div class="controls-left">
@@ -692,7 +744,7 @@
           </div>
           <button class="btn" id="qaSubmit">Ask &amp; Verify</button>
         </div>
-        <div class="examples-row">
+        <div class="examples-row" id="qaExamplesRow">
           <button class="chip-btn qa-example">How does Swami Vivekananda define Maya in Advaita Vedanta?</button>
           <button class="chip-btn qa-example">Contrast what Vivekananda says about Karma Yoga and renunciation across volumes.</button>
           <button class="chip-btn qa-example">What are Vivekananda's views on education and character building?</button>
@@ -705,10 +757,10 @@
     <!-- TAB 3: 9-VOLUME & SANSKRIT EXPLORER -->
     <section id="tab-explore" class="tab-panel">
       <div class="card">
-        <h2>9-Volume Concept Graph &amp; Full-Text Search</h2>
-        <p class="subtitle">Explore 15 cross-volume themes, 317 indexed Sanskrit/Vedanta terms, or full-text search all 17,396 canonical paragraphs.</p>
+        <h2 id="expTitle">9-Volume Concept Graph &amp; Full-Text Search</h2>
+        <p class="subtitle" id="expSubtitle">Explore 15 cross-volume themes, 317 indexed Sanskrit/Vedanta terms, or search all 17,396 canonical paragraphs in English or Indian languages.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="expSearch" placeholder="Full-text search across all 9 volumes (e.g., 'Katha Upanishad', 'Chicago', 'Prana')..." style="flex:1; min-width:260px;" />
+          <input type="text" id="expSearch" placeholder="Search across all 9 volumes (e.g., 'Katha Upanishad', 'Chicago', 'Prana')..." style="flex:1; min-width:260px;" />
           <button class="btn" id="expSearchBtn">Search Corpus</button>
         </div>
       </div>
@@ -721,7 +773,7 @@
           <div id="explorerSidebar" class="sidebar-list"></div>
         </div>
         <div id="explorerMain">
-          <div class="card"><p class="subtitle" style="margin:0;">Select a theme, a Sanskrit term, or run a full-text search to inspect verified canonical paragraphs.</p></div>
+          <div class="card"><p class="subtitle" id="expEmpty" style="margin:0;">Select a theme, a Sanskrit term, or run a full-text search to inspect verified canonical paragraphs.</p></div>
         </div>
       </div>
     </section>
@@ -729,64 +781,49 @@
     <!-- TAB 4: USER GUIDE & HELP -->
     <section id="tab-help" class="tab-panel">
       <div class="card">
-        <h2>User Guide &amp; How Verification Works</h2>
-        <p class="subtitle">Everything you need to verify quotes, run cross-volume scholarship, read canonical citation IDs, and choose the right model.</p>
+        <h2 id="helpTitle">User Guide &amp; How Verification Works</h2>
+        <p class="subtitle" id="helpSubtitle">Everything you need to verify quotes across 9 languages, run cross-volume scholarship, read canonical citation IDs, and choose the right model.</p>
 
-        <div class="section-label">1. How to Read Canonical Citation IDs</div>
+        <div class="section-label" id="helpS1Title">1. How to Read Canonical Citation IDs</div>
         <p style="margin:0 0 12px; font-size:0.92rem;">
-          Every paragraph across all 9 volumes of <em>The Complete Works of Swami Vivekananda</em> (1,289 documents · 17,396 paragraphs · 1.47M words) has a permanent address, e.g.
-          <button class="cite-chip" data-pid="CW-V2-051-P0008" data-quote="Strength is life, weakness is death.">CW-V2-051-P0008</button>:
+          <span id="helpS1Body">Every paragraph across all 9 volumes of <em>The Complete Works of Swami Vivekananda</em> (1,289 documents · 17,396 paragraphs · 1.47M words) has a permanent ID such as</span>
+          <button class="cite-chip" data-pid="CW-V2-051-P0008" data-quote="Strength is life, weakness is death.">CW-V2-051-P0008</button>
         </p>
-        <ul style="margin:0 0 16px; padding-left:20px; font-size:0.9rem; color:var(--text);">
-          <li><strong><code>CW-V2</code></strong> — Volume number (Volumes 1 through 9).</li>
-          <li><strong><code>051</code></strong> — Deterministic document index within that volume (lecture, epistle, treatise, conversation, notes, or poem).</li>
-          <li><strong><code>P0008</code></strong> — Exact paragraph number inside that document.</li>
-          <li><strong>Click any gold citation chip anywhere in the app</strong> to open the slide-over <em>Source Passage Drawer</em> with the preceding, highlighted canonical, and following paragraphs.</li>
-        </ul>
 
-        <div class="section-label">2. Using Each Tab</div>
+        <div class="section-label" id="helpS2Title">2. Using Each Tab</div>
         <div class="citation-list" style="margin-bottom:16px;">
           <div class="citation-item">
             <div>
-              <strong>Tab 1 — Quote Fact-Checker</strong>
-              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--muted);">
-                Paste any quote (at least 10 characters) to run a millisecond deterministic check across all 17,396 paragraphs.
-                <span class="badge-ok" style="margin:0 4px;">VERIFIED VERBATIM</span> confirms an exact substring match (normalizing smart quotes, punctuation, and Sanskrit diacritics; ellipses <code>...</code> are supported in order).
-                <span class="badge-warn" style="margin:0 4px;">NOT FOUND VERBATIM</span> flags likely misattributions or paraphrases and shows the 3 closest authentic passages. Check <em>"Also ask Tinker v2.1 LoRA"</em> for an audited scholarly comparison.
+              <p id="helpS2T1" style="margin:0; font-size:0.89rem; color:var(--text);">
+                Quote Fact-Checker: Paste any quote in English or any of the 8 supported Indian languages. English quotes run a millisecond deterministic check across all 17,396 paragraphs; Indian-language quotes are transparently bridged to the canonical English corpus and honestly labeled as Authentic Teaching (Translated Match) or Not Found.
               </p>
             </div>
           </div>
           <div class="citation-item">
             <div>
-              <strong>Tab 2 — Cross-Volume Scholar Q&amp;A</strong>
-              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--muted);">
-                Retrieves up to 10 diverse passages across Volumes 1–9 (or filters to a single volume), generates an answer using your selected Tinker model, and runs the deterministic <code>CorpusVerifier</code> on every inline <code>[CW-...]</code> citation and direct quote before rendering. Each citation is individually marked <span class="badge-ok">Verbatim ✓</span> or <span class="badge-warn">Mismatch</span>.
+              <p id="helpS2T2" style="margin:0; font-size:0.89rem; color:var(--text);">
+                Cross-Volume Scholar Q&amp;A: Ask in English or your preferred Indian language. Retrieves up to 10 diverse passages across Volumes 1–9, writes a grounded scholarly answer in your language, and audits every cited canonical English quote deterministically before displaying.
               </p>
             </div>
           </div>
           <div class="citation-item">
             <div>
-              <strong>Tab 3 — 9-Volume &amp; Sanskrit Explorer</strong>
-              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--muted);">
-                Browse 15 cross-volume thematic clusters and 80+ top multi-document Sanskrit/Vedanta terms (e.g., <em>maya</em>, <em>atman</em>, <em>prana</em>, <em>samskara</em>) built by our Pass 2 full-corpus index, or run an instant SQLite FTS5 full-text search across all 17,396 paragraphs.
+              <p id="helpS2T3" style="margin:0; font-size:0.89rem; color:var(--text);">
+                9-Volume &amp; Sanskrit Explorer: Browse 15 thematic clusters and 80+ high-frequency Sanskrit/Vedanta terms, or search all 17,396 paragraphs in English or Indian scripts.
               </p>
             </div>
           </div>
         </div>
 
-        <div class="section-label">3. Choosing a Model in Scholar Q&amp;A</div>
-        <ul style="margin:0 0 16px; padding-left:20px; font-size:0.9rem;">
-          <li><strong>Inkling-2-Mini v2.1 LoRA (Default):</strong> Your custom 26B looped-MoE LoRA trained with SFT + live Verifier-Guided <code>StableReinforce</code> RL on 10-distractor retrieval &amp; anti-hallucination traps. Fast (~5–7s), distractor-disciplined, and low cost.</li>
-          <li><strong>Inkling-2-Small (594B MoE):</strong> Larger general frontier open model on Tinker—strongest for broad philosophical nuance across dense passages.</li>
-          <li><strong>Inkling-2-Mini Base (Free Tier):</strong> Zero-cost rate-limited base model (`:peft:65536:free`) for quick free experimentation.</li>
-        </ul>
+        <div class="section-label" id="helpS3Title">3. Choosing a Model in Scholar Q&amp;A</div>
+        <p id="helpS3Body" style="margin:0 0 16px; font-size:0.9rem; color:var(--text);">
+          Inkling-2-Mini v2.1 LoRA (Default for English) is our custom 26B looped-MoE LoRA trained with SFT + Verifier-Guided StableReinforce RL. For Indian-language synthesis and translation, Inkling-2-Small (594B MoE) is automatically used for crisp Indic scripts, with Inkling-2-Mini Base (Free Tier) available anytime.
+        </p>
 
-        <div class="section-label">4. Scholarly Search &amp; Quote Tips</div>
-        <ul style="margin:0 0 8px; padding-left:20px; font-size:0.9rem; color:var(--muted);">
-          <li><strong>19th-Century British Spelling:</strong> The Complete Works use original Advaita Ashrama / Wikisource spellings such as <em>realisation</em>, <em>centre</em>, <em>travelling</em>, and <em>colour</em>. If a real quote misses on a single word, try a shorter distinctive 6–10 word core phrase.</li>
-          <li><strong>Ellipses Supported:</strong> You can check non-contiguous excerpts from the same paragraph using <code>...</code> (e.g., <code>Strength is life ... weakness is death</code>).</li>
-          <li><strong>Scope of Truth:</strong> A <em>Not Found</em> verdict means the wording does not appear verbatim in the 9-volume English Complete Works (Wikisource edition)—it may still be a loose paraphrase of an authentic lecture or a popular modern misattribution.</li>
-        </ul>
+        <div class="section-label" id="helpS4Title">4. Scholarly Search &amp; Quote Tips</div>
+        <p id="helpS4Body" style="margin:0 0 8px; font-size:0.9rem; color:var(--muted);">
+          The Complete Works use 19th-century British spellings (realisation, centre, colour). Ellipses (...) are supported for non-contiguous excerpts. A 'Not Found' verdict means the wording does not appear in the 9-volume Wikisource Complete Works—it may be a loose paraphrase or modern WhatsApp misattribution.
+        </p>
       </div>
     </section>
   </main>
@@ -795,10 +832,10 @@
     <div class="footer-inner">
       <p class="footer-credit">
         <span class="footer-ornament" aria-hidden="true">✦</span>
-        Crafted by <strong>Lakshmi Narayana U</strong> in collaboration with <strong>Antigravity</strong> (Google DeepMind), trained and powered by <a href="https://thinkingmachines.ai/tinker/" target="_blank" rel="noopener"><strong>Tinker</strong></a> (Thinking Machines).
+        <span id="footerCredit">Crafted by <strong>Lakshmi Narayana U</strong> in collaboration with <strong>Antigravity</strong> (Google DeepMind), trained and powered by <a href="https://thinkingmachines.ai/tinker/" target="_blank" rel="noopener"><strong>Tinker</strong></a> (Thinking Machines).</span>
       </p>
       <p class="footer-meta">
-        <span>Public Domain Source: English Wikisource (Complete Works, Vols. 1–9)</span>
+        <span id="footerSource">Public Domain Source: English Wikisource (Complete Works, Vols. 1–9)</span>
         <span>·</span>
         <a href="https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified" target="_blank" rel="noopener">Hugging Face Dataset v2.0</a>
         <span>·</span>
@@ -826,6 +863,152 @@
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const CITE_RE = /\[(CW-V[1-9]-\d{3}-P\d{4})\]/g;
+    const INDIC_LANGS = [
+      {code: 'hi', label: 'हिन्दी (Hindi)'},
+      {code: 'bn', label: 'বাংলা (Bengali)'},
+      {code: 'ta', label: 'தமிழ் (Tamil)'},
+      {code: 'te', label: 'తెలుగు (Telugu)'},
+      {code: 'kn', label: 'ಕನ್ನಡ (Kannada)'},
+      {code: 'ml', label: 'മലയാളം (Malayalam)'},
+      {code: 'mr', label: 'मराठी (Marathi)'},
+      {code: 'gu', label: 'ગુજરાતી (Gujarati)'},
+    ];
+    const SUPPORTED_CODES = new Set(['en', ...INDIC_LANGS.map((l) => l.code)]);
+    const localeCache = {};
+    const loadedFonts = new Set();
+    let currentLang = 'en';
+    let L = {};
+
+    function ensureGoogleFont(fontSpec) {
+      if (!fontSpec || loadedFonts.has(fontSpec)) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${fontSpec}&display=swap`;
+      document.head.appendChild(link);
+      loadedFonts.add(fontSpec);
+    }
+
+    async function loadLocale(code) {
+      if (!SUPPORTED_CODES.has(code)) code = 'en';
+      if (localeCache[code]) return localeCache[code];
+      const res = await fetch(`/static/locales/${code}.json`);
+      if (!res.ok) throw new Error(`Failed to load locale ${code}`);
+      const data = await res.json();
+      localeCache[code] = data;
+      return data;
+    }
+
+    function applyLocale(loc) {
+      L = loc;
+      currentLang = loc.code;
+      document.documentElement.lang = loc.code;
+      ensureGoogleFont(loc.googleFont);
+      document.body.style.fontFamily = loc.fontStack || "'Inter', -apple-system, sans-serif";
+      document.getElementById('langSelect').value = loc.code;
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+      const setPh = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.placeholder = val; };
+
+      setText('brandTitle', loc.brand_title);
+      setText('openHelpBtn', loc.header_help);
+      setText('heroKicker', loc.hero_kicker);
+      setText('heroQuote', loc.hero_quote);
+      setText('heroAttrib', loc.hero_attrib);
+      setText('heroLead', loc.hero_lead);
+      setText('heroStat1', loc.hero_stat_1);
+      setText('heroStat2', loc.hero_stat_2);
+      setText('heroStat3', loc.hero_stat_3);
+
+      setText('tabBtnFactcheck', loc.tab_factcheck);
+      setText('tabBtnQa', loc.tab_qa);
+      setText('tabBtnExplore', loc.tab_explore);
+      setText('tabBtnHelp', loc.tab_help);
+
+      setText('fcTitle', loc.fc_title);
+      setText('fcSubtitle', loc.fc_subtitle);
+      setPh('fcInput', loc.fc_placeholder);
+      setText('fcAiToggleText', loc.fc_ai_toggle);
+      setText('fcSubmit', loc.fc_submit);
+
+      const fcRow = document.getElementById('fcExamplesRow');
+      fcRow.innerHTML = loc.fc_examples.map((ex) =>
+        `<button class="chip-btn fc-example" data-quote="${esc(ex.quote)}"><span class="chip-tag ${ex.type === 'real' ? 'real' : 'fake'}">${esc(ex.tag)}</span>${esc(ex.label)}</button>`
+      ).join('');
+      fcRow.querySelectorAll('.fc-example').forEach((b) => {
+        b.onclick = () => {
+          document.getElementById('fcInput').value = b.dataset.quote;
+          runFactCheck();
+        };
+      });
+
+      setText('qaTitle', loc.qa_title);
+      setText('qaSubtitle', loc.qa_subtitle);
+      setPh('qaInput', loc.qa_placeholder);
+      setText('qaSubmit', loc.qa_submit);
+
+      const qaVol = document.getElementById('qaVol');
+      const prevVol = qaVol.value;
+      qaVol.options[0].textContent = loc.qa_all_volumes;
+      for (let v = 1; v <= 9; v++) {
+        qaVol.options[v].textContent = `${loc.qa_volume_prefix} ${v}`;
+      }
+      qaVol.value = prevVol;
+
+      const qaRow = document.getElementById('qaExamplesRow');
+      qaRow.innerHTML = loc.qa_examples.map((q) =>
+        `<button class="chip-btn qa-example">${esc(q)}</button>`
+      ).join('');
+      qaRow.querySelectorAll('.qa-example').forEach((b) => {
+        b.onclick = () => {
+          document.getElementById('qaInput').value = b.textContent;
+          runAsk();
+        };
+      });
+
+      setText('expTitle', loc.exp_title);
+      setText('expSubtitle', loc.exp_subtitle);
+      setPh('expSearch', loc.exp_placeholder);
+      setText('expSearchBtn', loc.exp_submit);
+      setText('showThemesBtn', loc.exp_themes_btn);
+      setText('showTermsBtn', loc.exp_terms_btn);
+      setText('expEmpty', loc.exp_empty);
+
+      setText('helpTitle', loc.help_title);
+      setText('helpSubtitle', loc.help_subtitle);
+      setText('helpS1Title', loc.help_s1_title);
+      setText('helpS1Body', loc.help_s1_body);
+      setText('helpS2Title', loc.help_s2_title);
+      setText('helpS2T1', loc.help_s2_t1);
+      setText('helpS2T2', loc.help_s2_t2);
+      setText('helpS2T3', loc.help_s2_t3);
+      setText('helpS3Title', loc.help_s3_title);
+      setText('helpS3Body', loc.help_s3_body);
+      setText('helpS4Title', loc.help_s4_title);
+      setText('helpS4Body', loc.help_s4_body);
+      setText('closeDrawer', loc.drawer_close);
+
+      const fcEl = document.getElementById('footerCredit');
+      if (fcEl && loc.footer_credit) fcEl.innerHTML = loc.footer_credit;
+      setText('footerSource', loc.footer_source);
+    }
+
+    async function setLanguage(code, updateUrl = true) {
+      try {
+        const loc = await loadLocale(code);
+        applyLocale(loc);
+        try { localStorage.setItem('sva_lang', loc.code); } catch {}
+        if (updateUrl) {
+          const url = new URL(window.location.href);
+          if (loc.code === 'en') url.searchParams.delete('lang');
+          else url.searchParams.set('lang', loc.code);
+          history.replaceState({}, '', url);
+        }
+      } catch (e) {
+        console.error('Locale switch failed:', e);
+      }
+    }
+
+    document.getElementById('langSelect').onchange = (e) => setLanguage(e.target.value, true);
 
     function highlightVerbatim(text, quote) {
       const safe = esc(text);
@@ -845,10 +1028,39 @@
       });
     }
 
+    async function translateDrawerPassage(pid, targetLang, btnEl) {
+      const slot = document.getElementById('drawerTranslationSlot');
+      if (!slot || !targetLang || targetLang === 'en') return;
+      const origLabel = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.innerHTML = `<span class="spinner" style="border-color:rgba(180,83,9,0.25); border-top-color:var(--accent);"></span>${esc(L.drawer_translating || 'Translating...')}`;
+      try {
+        const res = await fetch('/api/translate-passage', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({paragraph_id: pid, lang: targetLang}),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || 'Translation failed');
+        const targetLoc = await loadLocale(targetLang).catch(() => null);
+        if (targetLoc && targetLoc.googleFont) ensureGoogleFont(targetLoc.googleFont);
+        const fontStyle = targetLoc && targetLoc.fontStack ? `font-family:${targetLoc.fontStack};` : '';
+        slot.innerHTML = `<div class="translated-card" style="${fontStyle}">
+          <div class="section-label" style="margin-top:0; color:var(--accent);">🌐 ${esc(d.native_name)} (${esc(d.lang_name)})</div>
+          <div class="passage-text" style="${fontStyle} font-size:0.98rem;">${esc(d.translation)}</div>
+        </div>`;
+      } catch (err) {
+        slot.innerHTML = `<p style="color:var(--danger); font-size:0.86rem;">${esc(err.message)}</p>`;
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = origLabel;
+      }
+    }
+
     async function openDrawer(pid, quote = '') {
       const bd = document.getElementById('drawerBackdrop');
       document.getElementById('drawerId').textContent = pid;
-      document.getElementById('drawerTitle').textContent = 'Loading canonical passage...';
+      document.getElementById('drawerTitle').textContent = L.drawer_loading || 'Loading canonical passage...';
       document.getElementById('drawerBody').innerHTML = '';
       bd.classList.add('open');
       try {
@@ -856,15 +1068,38 @@
         const data = await res.json();
         const p = data.paragraph;
         document.getElementById('drawerTitle').textContent = `Volume ${p.volume} · ${p.section_type} · ${p.title}`;
-        let html = '';
-        for (const pr of data.prev) {
-          html += `<div class="section-label">Preceding (${esc(pr.id)})</div><div class="passage-neighbor">${esc(pr.text)}</div>`;
+
+        let translateControls = '';
+        if (currentLang !== 'en') {
+          translateControls = `<div class="drawer-translate-bar">
+            <span style="font-size:0.82rem; color:var(--muted);">🌐 ${esc(L.native || currentLang)}</span>
+            <button class="btn btn-secondary" id="drawerTranslateBtn" style="padding:6px 12px; font-size:0.8rem;">${esc(L.drawer_translate_btn || 'Translate')}</button>
+          </div>`;
+        } else {
+          const opts = INDIC_LANGS.map((il) => `<option value="${il.code}">${esc(il.label)}</option>`).join('');
+          translateControls = `<div class="drawer-translate-bar">
+            <select id="drawerLangPick" style="width:auto; padding:5px 10px; font-size:0.8rem;">${opts}</select>
+            <button class="btn btn-secondary" id="drawerTranslateBtn" style="padding:6px 12px; font-size:0.8rem;">🌐 Translate Passage</button>
+          </div>`;
         }
-        html += `<div class="section-label">Canonical Passage (${esc(p.id)})</div><div class="passage-card"><div class="passage-text">${highlightVerbatim(p.text, quote)}</div></div>`;
+
+        let html = translateControls + `<div id="drawerTranslationSlot"></div>`;
+        for (const pr of data.prev) {
+          html += `<div class="section-label">${esc(L.drawer_prev || 'Preceding')} (${esc(pr.id)})</div><div class="passage-neighbor">${esc(pr.text)}</div>`;
+        }
+        html += `<div class="section-label">${esc(L.drawer_canonical || 'Canonical Passage')} (${esc(p.id)})</div><div class="passage-card"><div class="passage-text">${highlightVerbatim(p.text, quote)}</div></div>`;
         for (const nx of data.next) {
-          html += `<div class="section-label">Following (${esc(nx.id)})</div><div class="passage-neighbor">${esc(nx.text)}</div>`;
+          html += `<div class="section-label">${esc(L.drawer_next || 'Following')} (${esc(nx.id)})</div><div class="passage-neighbor">${esc(nx.text)}</div>`;
         }
         document.getElementById('drawerBody').innerHTML = html;
+        const trBtn = document.getElementById('drawerTranslateBtn');
+        if (trBtn) {
+          trBtn.onclick = () => {
+            const pick = document.getElementById('drawerLangPick');
+            const target = pick ? pick.value : currentLang;
+            translateDrawerPassage(p.id, target, trBtn);
+          };
+        }
       } catch (e) {
         document.getElementById('drawerBody').innerHTML = `<p style="color:var(--danger);">Could not load ${esc(pid)}.</p>`;
       }
@@ -896,49 +1131,65 @@
       const withAi = document.getElementById('fcAiToggle').checked;
       const btn = document.getElementById('fcSubmit');
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>${withAi ? 'Verifying + Analyzing...' : 'Checking 17,396 paragraphs...'}`;
+      btn.innerHTML = `<span class="spinner"></span>${esc(L.fc_verifying || 'Verifying...')}`;
       try {
         const res = await fetch('/api/factcheck', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({quote, with_ai_analysis: withAi, model_key: 'v2_1_lora'}),
+          body: JSON.stringify({quote, with_ai_analysis: withAi, model_key: 'v2_1_lora', lang: currentLang}),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Error');
-        const isOk = data.verdict === 'verified';
+        const isExact = data.verdict === 'verified';
+        const isTranslatedOk = data.verdict === 'translated_verified';
+        const isOk = isExact || isTranslatedOk;
+        const bannerTitle = isExact
+          ? (L.fc_verdict_verified_title || '✓ VERIFIED VERBATIM IN THE COMPLETE WORKS')
+          : (isTranslatedOk
+              ? (L.fc_verdict_translated_title || '✓ AUTHENTIC TEACHING — VERIFIED CANONICAL SOURCE FOUND')
+              : (L.fc_verdict_not_found_title || '✗ NOT FOUND VERBATIM IN THE COMPLETE WORKS'));
+        const bannerSub = isExact
+          ? `${L.fc_verdict_verified_sub || 'Found exact match(es) across the 9-volume canonical corpus.'} (${data.exact_match_count})`
+          : (isTranslatedOk
+              ? (L.fc_verdict_translated_sub || "Cross-lingually matched to Swami Vivekananda's canonical English Complete Works.")
+              : (L.fc_verdict_not_found_sub || 'No verbatim match across all 17,396 paragraphs (Volumes 1–9).'));
+
         let html = `<div class="card">
           <div class="verdict-banner ${isOk ? 'verified' : 'not_found'}">
             <div>
-              <div class="verdict-title">${isOk ? '✓ VERIFIED VERBATIM IN THE COMPLETE WORKS' : '✗ NOT FOUND VERBATIM IN THE COMPLETE WORKS'}</div>
-              <div class="verdict-sub">${isOk
-                ? `Found ${data.exact_match_count} exact match(es) across the 9-volume canonical corpus.`
-                : 'No verbatim match across all 17,396 paragraphs (Volumes 1–9). Likely a modern paraphrase or internet misattribution.'}</div>
+              <div class="verdict-title">${esc(bannerTitle)}</div>
+              <div class="verdict-sub">${esc(bannerSub)}</div>
             </div>
             <div class="meta-time">${data.elapsed_ms} ms</div>
           </div>`;
 
+        if (data.translated_english) {
+          html += `<div class="bridge-note"><strong>${esc(L.fc_bridge_label || 'Canonical English Bridge')}:</strong> “${esc(data.translated_english)}”</div>`;
+        }
+
         if (data.ai_analysis) {
           const qmap = Object.fromEntries((data.ai_analysis.citations || []).map((c) => [c.paragraph_id, c.quote]));
-          html += `<div class="section-label">Scholarly Context (${esc(data.ai_analysis.model_label)})</div>
+          html += `<div class="section-label">${esc(L.fc_ai_label || 'Scholarly Context')} (${esc(data.ai_analysis.model_label)})</div>
             <div class="answer-prose">${linkCitations(data.ai_analysis.analysis, qmap)}</div>`;
         }
 
+        const highlightTarget = data.translated_english || data.quote;
         if (data.exact_matches.length) {
-          html += `<div class="section-label">Exact Verbatim Source Passage(s)</div>`;
+          html += `<div class="section-label">${esc(L.fc_exact_matches_label || 'Exact Canonical Source Matches')}</div>`;
           for (const m of data.exact_matches) {
             const p = m.paragraph;
             html += `<div class="passage-card">
               <div class="passage-meta">
                 <span><strong>Volume ${p.volume}</strong> · ${esc(p.section_type)} · ${esc(p.title)}</span>
-                <button class="cite-chip" data-pid="${esc(p.id)}" data-quote="${esc(data.quote)}">${esc(p.id)}</button>
+                <button class="cite-chip" data-pid="${esc(p.id)}" data-quote="${esc(highlightTarget)}">${esc(p.id)}</button>
               </div>
-              <div class="passage-text">${highlightVerbatim(p.text, data.quote)}</div>
+              <div class="passage-text">${highlightVerbatim(p.text, highlightTarget)}</div>
             </div>`;
           }
         }
 
         if (data.closest_authentic.length) {
-          html += `<div class="section-label">Closest Authentic Passages in the Complete Works</div>`;
+          html += `<div class="section-label">${esc(L.fc_closest_label || 'Closest Authentic Passages in The Complete Works')}</div>`;
           for (const p of data.closest_authentic) {
             html += `<div class="passage-card">
               <div class="passage-meta">
@@ -955,17 +1206,11 @@
         document.getElementById('fcResult').innerHTML = `<div class="card" style="color:var(--danger);">${esc(err.message)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Verify Quote';
+        btn.textContent = L.fc_submit || 'Verify Quote';
       }
     }
 
     document.getElementById('fcSubmit').onclick = runFactCheck;
-    document.querySelectorAll('.fc-example').forEach((b) => {
-      b.onclick = () => {
-        document.getElementById('fcInput').value = b.dataset.quote;
-        runFactCheck();
-      };
-    });
 
     // TAB 2: Cross-Volume Scholar Q&A
     async function runAsk() {
@@ -975,12 +1220,12 @@
       const volVal = document.getElementById('qaVol').value;
       const btn = document.getElementById('qaSubmit');
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span>Retrieving &amp; Verifying...`;
+      btn.innerHTML = `<span class="spinner"></span>${esc(L.qa_asking || 'Retrieving & Verifying...')}`;
       try {
         const res = await fetch('/api/ask', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({question, model_key, volume: volVal ? Number(volVal) : null, top_k: 10}),
+          body: JSON.stringify({question, model_key, volume: volVal ? Number(volVal) : null, top_k: 10, lang: currentLang}),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Error');
@@ -989,13 +1234,18 @@
         let html = `<div class="card">
           <div class="verdict-banner ${passed ? 'verified' : 'not_found'}">
             <div>
-              <div class="verdict-title">${passed ? '✓ LIVE VERIFIER PASSED — 100% VERBATIM CITATIONS' : '⚠ PARTIAL VERIFIER WARNING'}</div>
+              <div class="verdict-title">${esc(passed ? (L.qa_passed_badge || '✓ LIVE VERIFIER PASSED — 100% VERBATIM CITATIONS') : (L.qa_warn_badge || '⚠ PARTIAL VERIFIER WARNING'))}</div>
               <div class="verdict-sub">${esc(data.model_label)} · ${data.audit.verified_quotes} verbatim quote(s) across ${data.audit.valid_citations} canonical passage(s)</div>
             </div>
             <div class="meta-time">${(data.elapsed_ms / 1000).toFixed(1)}s</div>
-          </div>
-          <div class="answer-prose">${linkCitations(data.answer, qmap)}</div>
-          <div class="section-label">Audited Citations (click any ID to inspect full context)</div>
+          </div>`;
+
+        if (data.translated_question) {
+          html += `<div class="bridge-note"><strong>${esc(L.fc_bridge_label || 'Canonical English Bridge')}:</strong> “${esc(data.translated_question)}”</div>`;
+        }
+
+        html += `<div class="answer-prose">${linkCitations(data.answer, qmap)}</div>
+          <div class="section-label">${esc(L.qa_citations_label || 'Audited Citations (click any ID to inspect full context)')}</div>
           <div class="citation-list">`;
 
         for (const c of data.citations) {
@@ -1014,17 +1264,11 @@
         document.getElementById('qaResult').innerHTML = `<div class="card" style="color:var(--danger);">${esc(err.message)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Ask & Verify';
+        btn.textContent = L.qa_submit || 'Ask & Verify';
       }
     }
 
     document.getElementById('qaSubmit').onclick = runAsk;
-    document.querySelectorAll('.qa-example').forEach((b) => {
-      b.onclick = () => {
-        document.getElementById('qaInput').value = b.textContent;
-        runAsk();
-      };
-    });
 
     // TAB 3: Explorer
     let metaCache = null;
@@ -1044,12 +1288,15 @@
       }
     }
 
-    function renderExplorerCards(title, items) {
+    function renderExplorerCards(title, items, bridgeNote = '') {
       let html = `<div class="card" style="padding:18px 20px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <h2 style="margin:0; font-size:1.2rem;">${esc(title)}</h2>
           <span class="meta-time">${items.length} passage(s)</span>
         </div>`;
+      if (bridgeNote) {
+        html += `<div class="bridge-note"><strong>${esc(L.fc_bridge_label || 'Canonical English Bridge')}:</strong> ${esc(bridgeNote)}</div>`;
+      }
       if (!items.length) {
         html += `<p class="subtitle">No passages matched.</p>`;
       }
@@ -1090,14 +1337,20 @@
     async function runCorpusSearch() {
       const q = document.getElementById('expSearch').value.trim();
       if (q.length < 2) return;
-      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=25`);
+      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=25&lang=${encodeURIComponent(currentLang)}`);
       const d = await r.json();
-      renderExplorerCards(`Search: "${q}"`, d.hits);
+      renderExplorerCards(`Search: "${q}"`, d.hits || [], d.translated_query || '');
     }
     document.getElementById('expSearchBtn').onclick = runCorpusSearch;
     document.getElementById('expSearch').onkeydown = (e) => { if (e.key === 'Enter') runCorpusSearch(); };
 
     (async () => {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      let savedLang = 'en';
+      try { savedLang = localStorage.getItem('sva_lang') || 'en'; } catch {}
+      const initLang = (urlLang && SUPPORTED_CODES.has(urlLang)) ? urlLang : (SUPPORTED_CODES.has(savedLang) ? savedLang : 'en');
+      await setLanguage(initLang, false);
+
       const res = await fetch('/api/meta');
       metaCache = await res.json();
       const m = metaCache.manifest;
