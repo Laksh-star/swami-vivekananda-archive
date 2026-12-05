@@ -24,10 +24,30 @@
   "fc_submit": "સુવિચાર ચકાસો",
   "fc_verifying": "ચકાસણી ચાલુ છે...",
   "fc_examples": [
-    {"type": "real", "tag": "અસલ", "label": "\"ઊઠો, જાગો અને ધ્યેય પ્રાપ્તિ સુધી...\"", "quote": "ઊઠો, જાગો અને ધ્યેય પ્રાપ્તિ સુધી મંડ્યા રહો."},
-    {"type": "real", "tag": "અસલ", "label": "\"શક્તિ એ જ જીવન છે, નબળાઈ એ જ મૃત્યુ છે.\"", "quote": "શક્તિ એ જ જીવન છે, નબળાઈ એ જ મૃત્યુ છે."},
-    {"type": "fake", "tag": "ખોટો પ્રચાર", "label": "\"દિવસમાં એકવાર પોતાની સાથે વાત કરો...\"", "quote": "દિવસમાં એકવાર પોતાની સાથે વાત કરો, નહીંતર તમે આ દુનિયાના એક બુદ્ધિશાળી વ્યક્તિને મળવાની તક ગુમાવશો."},
-    {"type": "fake", "tag": "ખોટો પ્રચાર", "label": "\"જીવનમાં જોખમ લો, જીતો તો નેતૃત્વ...\"", "quote": "જીવનમાં જોખમ લો. જો તમે જીતો તો નેતૃત્વ કરી શકો, અને હારો તો માર્ગદર્શન આપી શકો."}
+    {
+      "type": "real",
+      "tag": "અસલ",
+      "label": "\"ઊઠો, જાગો અને ધ્યેય પ્રાપ્તિ સુધી...\"",
+      "quote": "ઊઠો, જાગો અને ધ્યેય પ્રાપ્તિ સુધી મંડ્યા રહો."
+    },
+    {
+      "type": "real",
+      "tag": "અસલ",
+      "label": "\"શક્તિ એ જ જીવન છે, નબળાઈ એ જ મૃત્યુ છે.\"",
+      "quote": "શક્તિ એ જ જીવન છે, નબળાઈ એ જ મૃત્યુ છે."
+    },
+    {
+      "type": "fake",
+      "tag": "ખોટો પ્રચાર",
+      "label": "\"દિવસમાં એકવાર પોતાની સાથે વાત કરો...\"",
+      "quote": "દિવસમાં એકવાર પોતાની સાથે વાત કરો, નહીંતર તમે આ દુનિયાના એક બુદ્ધિશાળી વ્યક્તિને મળવાની તક ગુમાવશો."
+    },
+    {
+      "type": "fake",
+      "tag": "ખોટો પ્રચાર",
+      "label": "\"જીવનમાં જોખમ લો, જીતો તો નેતૃત્વ...\"",
+      "quote": "જીવનમાં જોખમ લો. જો તમે જીતો તો નેતૃત્વ કરી શકો, અને હારો તો માર્ગદર્શન આપી શકો."
+    }
   ],
   "fc_verdict_verified_title": "✓ સંપૂર્ણ ગ્રંથાવલિમાં શબ્દશઃ પ્રમાણિત",
   "fc_verdict_verified_sub": "૯ ખંડોની પ્રમાણભૂત ગ્રંથાવલિમાં ચોક્કસ મેળ મળ્યો.",
@@ -84,5 +104,22 @@
   "drawer_translating": "અનુવાદ ચાલુ છે...",
   "drawer_translated_label": "ગુજરાતી અનુવાદ",
   "footer_credit": "<strong>Lakshmi Narayana U</strong> દ્વારા <strong>Antigravity</strong> (Google DeepMind) ના સહયોગથી નિર્મિત; <a href=\"https://thinkingmachines.ai/tinker/\" target=\"_blank\" rel=\"noopener\"><strong>Tinker</strong></a> (Thinking Machines) દ્વારા પ્રશિક્ષિત અને સંચાલિત.",
-  "footer_source": "પબ્લિક ડોમેન સ્ત્રોત: ઇંગ્લિશ વિકિસોર્સ (Complete Works, ખંડ ૧–૯)"
+  "footer_source": "પબ્લિક ડોમેન સ્ત્રોત: ઇંગ્લિશ વિકિસોર્સ (Complete Works, ખંડ ૧–૯)",
+  "themes_map": {
+    "Personal Letters, Organization & Mission": "અંગત પત્રો, સંગઠન અને મિશન",
+    "Renunciation, Sannyasa & Ethics": "ત્યાગ, સંન્યાસ અને નીતિશાસ્ત્ર",
+    "Indian History, Culture & Nationalism": "ભારતીય ઇતિહાસ, સંસ્કૃતિ અને રાષ્ટ્રવાદ",
+    "Bhakti Yoga & Devotion": "ભક્તિયોગ અને ભક્તિ",
+    "Maya, Atman & Brahman": "માયા, આત્મા અને બ્રહ્મ",
+    "Universal Religion & Tolerance": "વિશ્વધર્મ અને સહિષ્ણુતા",
+    "Social Reform, Caste & Women": "સમાજ સુધારણા, જાતિ અને નારી ઉત્થાન",
+    "Advaita Vedanta & Non-Dualism": "અદ્વૈત વેદાન્ત",
+    "Karma Yoga & Action": "કર્મયોગ અને કર્મ",
+    "Raja Yoga & Meditation": "રાજયોગ અને ધ્યાન",
+    "Science, Reason & Religion": "વિજ્ઞાન, તર્ક અને ધર્મ",
+    "Jnana Yoga & Knowledge": "જ્ઞાનયોગ અને જ્ઞાન",
+    "Scriptural Commentary (Gita, Upanishads, Patanjali)": "શાસ્ત્ર ભાષ્ય (ગીતા, ઉપનિષદ, પતંજલિ)",
+    "World Religions (Buddhism, Christianity, Islam)": "વિશ્વધર્મો (બૌદ્ધ, ખ્રિસ્તી, ઇસ્લામ)",
+    "Education & Character Building": "શિક્ષણ અને ચારિત્ર્ય ઘડતર"
+  }
 }

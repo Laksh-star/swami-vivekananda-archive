@@ -24,10 +24,30 @@
   "fc_submit": "उद्धरण जाँचें",
   "fc_verifying": "सत्यापन हो रहा है...",
   "fc_examples": [
-    {"type": "real", "tag": "प्रामाणिक", "label": "\"उठो, जागो और तब तक मत रुको...\"", "quote": "उठो, जागो और तब तक मत रुको जब तक लक्ष्य प्राप्त न हो जाए।"},
-    {"type": "real", "tag": "प्रामाणिक", "label": "\"शक्ति ही जीवन है, दुर्बलता ही मृत्यु है।\"", "quote": "शक्ति ही जीवन है, दुर्बलता ही मृत्यु है।"},
-    {"type": "fake", "tag": "भ्रामक उद्धरण", "label": "\"दिन में एक बार स्वयं से बात करें...\"", "quote": "दिन में एक बार स्वयं से बात करें, अन्यथा आप इस दुनिया के एक बुद्धिमान व्यक्ति से मिलने से चूक जाएंगे।"},
-    {"type": "fake", "tag": "भ्रामक उद्धरण", "label": "\"जीवन में जोखिम उठाएँ, जीते तो नेतृत्व...\"", "quote": "अपने जीवन में जोखिम उठाएँ। यदि आप जीतते हैं तो नेतृत्व कर सकते हैं, और यदि हारते हैं तो मार्गदर्शन कर सकते हैं।"}
+    {
+      "type": "real",
+      "tag": "प्रामाणिक",
+      "label": "\"उठो, जागो और तब तक मत रुको...\"",
+      "quote": "उठो, जागो और तब तक मत रुको जब तक लक्ष्य प्राप्त न हो जाए।"
+    },
+    {
+      "type": "real",
+      "tag": "प्रामाणिक",
+      "label": "\"शक्ति ही जीवन है, दुर्बलता ही मृत्यु है।\"",
+      "quote": "शक्ति ही जीवन है, दुर्बलता ही मृत्यु है।"
+    },
+    {
+      "type": "fake",
+      "tag": "भ्रामक उद्धरण",
+      "label": "\"दिन में एक बार स्वयं से बात करें...\"",
+      "quote": "दिन में एक बार स्वयं से बात करें, अन्यथा आप इस दुनिया के एक बुद्धिमान व्यक्ति से मिलने से चूक जाएंगे।"
+    },
+    {
+      "type": "fake",
+      "tag": "भ्रामक उद्धरण",
+      "label": "\"जीवन में जोखिम उठाएँ, जीते तो नेतृत्व...\"",
+      "quote": "अपने जीवन में जोखिम उठाएँ। यदि आप जीतते हैं तो नेतृत्व कर सकते हैं, और यदि हारते हैं तो मार्गदर्शन कर सकते हैं।"
+    }
   ],
   "fc_verdict_verified_title": "✓ सम्पूर्ण ग्रन्थावली में अक्षरशः सत्यापित",
   "fc_verdict_verified_sub": "9 खण्डों की प्रामाणिक ग्रन्थावली में सटीक मिलान प्राप्त हुआ।",
@@ -84,5 +104,22 @@
   "drawer_translating": "अनुवाद हो रहा है...",
   "drawer_translated_label": "हिन्दी अनुवाद",
   "footer_credit": "<strong>Lakshmi Narayana U</strong> द्वारा <strong>Antigravity</strong> (Google DeepMind) के सहयोग से निर्मित; <a href=\"https://thinkingmachines.ai/tinker/\" target=\"_blank\" rel=\"noopener\"><strong>Tinker</strong></a> (Thinking Machines) द्वारा प्रशिक्षित एवं संचालित।",
-  "footer_source": "सार्वजनिक डोमेन स्रोत: इंग्लिश विकिसोर्स (Complete Works, खण्ड 1–9)"
+  "footer_source": "सार्वजनिक डोमेन स्रोत: इंग्लिश विकिसोर्स (Complete Works, खण्ड 1–9)",
+  "themes_map": {
+    "Personal Letters, Organization & Mission": "व्यक्तिगत पत्र, संगठन एवं मिशन",
+    "Renunciation, Sannyasa & Ethics": "त्याग, संन्यास एवं नैतिकता",
+    "Indian History, Culture & Nationalism": "भारतीय इतिहास, संस्कृति एवं राष्ट्रवाद",
+    "Bhakti Yoga & Devotion": "भक्तियोग एवं भक्ति",
+    "Maya, Atman & Brahman": "माया, आत्मा एवं ब्रह्म",
+    "Universal Religion & Tolerance": "सार्वभौम धर्म एवं सहिष्णुता",
+    "Social Reform, Caste & Women": "समाज सुधार, जाति एवं नारी उत्थान",
+    "Advaita Vedanta & Non-Dualism": "अद्वैत वेदान्त",
+    "Karma Yoga & Action": "कर्मयोग एवं कर्म",
+    "Raja Yoga & Meditation": "राजयोग एवं ध्यान",
+    "Science, Reason & Religion": "विज्ञान, तर्क एवं धर्म",
+    "Jnana Yoga & Knowledge": "ज्ञानयोग एवं ज्ञान",
+    "Scriptural Commentary (Gita, Upanishads, Patanjali)": "शास्त्र भाष्य (गीता, उपनिषद, पतंजलि)",
+    "World Religions (Buddhism, Christianity, Islam)": "विश्व धर्म (बौद्ध, ईसाई, इस्लाम)",
+    "Education & Character Building": "शिक्षा एवं चरित्र निर्माण"
+  }
 }

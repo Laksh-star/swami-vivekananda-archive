@@ -24,10 +24,30 @@
   "fc_submit": "উদ্ধৃতি যাচাই করুন",
   "fc_verifying": "যাচাই চলছে...",
   "fc_examples": [
-    {"type": "real", "tag": "প্রামাণিক", "label": "\"ওঠো, জাগো এবং লক্ষ্যে না পৌঁছানো...\"", "quote": "ওঠো, জাগো এবং লক্ষ্যে না পৌঁছানো পর্যন্ত থেমো না।"},
-    {"type": "real", "tag": "প্রামাণিক", "label": "\"শক্তিই জীবন, দুর্বলতাই মৃত্যু।\"", "quote": "শক্তিই জীবন, দুর্বলতাই মৃত্যু।"},
-    {"type": "fake", "tag": "প্রচলিত ভ্রান্তি", "label": "\"দিনে অন্তত একবার নিজের সাথে কথা বলো...\"", "quote": "দিনে অন্তত একবার নিজের সাথে কথা বলো, নইলে এই পৃথিবীর একজন বুদ্ধিমান মানুষের সাথে সাক্ষাৎ হারাবে।"},
-    {"type": "fake", "tag": "প্রচলিত ভ্রান্তি", "label": "\"জীবনে ঝুঁকি নাও, জিতলে নেতৃত্ব...\"", "quote": "জীবনে ঝুঁকি নাও। জিতলে তুমি নেতৃত্ব দেবে, আর হারলে পথ দেখাবে।"}
+    {
+      "type": "real",
+      "tag": "প্রামাণিক",
+      "label": "\"ওঠো, জাগো এবং লক্ষ্যে না পৌঁছানো...\"",
+      "quote": "ওঠো, জাগো এবং লক্ষ্যে না পৌঁছানো পর্যন্ত থেমো না।"
+    },
+    {
+      "type": "real",
+      "tag": "প্রামাণিক",
+      "label": "\"শক্তিই জীবন, দুর্বলতাই মৃত্যু।\"",
+      "quote": "শক্তিই জীবন, দুর্বলতাই মৃত্যু।"
+    },
+    {
+      "type": "fake",
+      "tag": "প্রচলিত ভ্রান্তি",
+      "label": "\"দিনে অন্তত একবার নিজের সাথে কথা বলো...\"",
+      "quote": "দিনে অন্তত একবার নিজের সাথে কথা বলো, নইলে এই পৃথিবীর একজন বুদ্ধিমান মানুষের সাথে সাক্ষাৎ হারাবে।"
+    },
+    {
+      "type": "fake",
+      "tag": "প্রচলিত ভ্রান্তি",
+      "label": "\"জীবনে ঝুঁকি নাও, জিতলে নেতৃত্ব...\"",
+      "quote": "জীবনে ঝুঁকি নাও। জিতলে তুমি নেতৃত্ব দেবে, আর হারলে পথ দেখাবে।"
+    }
   ],
   "fc_verdict_verified_title": "✓ সম্পূর্ণ রচনাবলীতে হুবহু প্রমাণিত",
   "fc_verdict_verified_sub": "৯ খণ্ডের প্রামাণিক সংকলনে অবিকল মিল পাওয়া গেছে।",
@@ -84,5 +104,22 @@
   "drawer_translating": "অনুবাদ হচ্ছে...",
   "drawer_translated_label": "বাংলা অনুবাদ",
   "footer_credit": "<strong>Lakshmi Narayana U</strong> কর্তৃক <strong>Antigravity</strong> (Google DeepMind)-এর সহযোগিতায় নির্মিত; <a href=\"https://thinkingmachines.ai/tinker/\" target=\"_blank\" rel=\"noopener\"><strong>Tinker</strong></a> (Thinking Machines) দ্বারা প্রশিক্ষিত ও পরিচালিত।",
-  "footer_source": "পাবলিক ডোমেইন উৎস: ইংলিশ উইকিসোর্স (Complete Works, খণ্ড ১–৯)"
+  "footer_source": "পাবলিক ডোমেইন উৎস: ইংলিশ উইকিসোর্স (Complete Works, খণ্ড ১–৯)",
+  "themes_map": {
+    "Personal Letters, Organization & Mission": "ব্যক্তিগত পত্রাবলী, সংগঠন ও মিশন",
+    "Renunciation, Sannyasa & Ethics": "ত্যাগ, সন্ন্যাস ও নীতিশাস্ত্র",
+    "Indian History, Culture & Nationalism": "ভারতের ইতিহাস, সংস্কৃতি ও জাতীয়তাবাদ",
+    "Bhakti Yoga & Devotion": "ভক্তিযোগ ও ভক্তি",
+    "Maya, Atman & Brahman": "মায়া, আত্মা ও ব্রহ্ম",
+    "Universal Religion & Tolerance": "সার্বজনীন ধর্ম ও সহিষ্ণুতা",
+    "Social Reform, Caste & Women": "সমাজ সংস্কার, জাতিভেদ ও নারী জাগরণ",
+    "Advaita Vedanta & Non-Dualism": "অদ্বৈত বেদান্ত",
+    "Karma Yoga & Action": "কর্মযোগ ও কর্ম",
+    "Raja Yoga & Meditation": "রাজযোগ ও ধ্যান",
+    "Science, Reason & Religion": "বিজ্ঞান, যুক্তি ও ধর্ম",
+    "Jnana Yoga & Knowledge": "জ্ঞানযোগ ও জ্ঞান",
+    "Scriptural Commentary (Gita, Upanishads, Patanjali)": "শাস্ত্রভাষ্য (গীতা, উপনিষদ, পতঞ্জলি)",
+    "World Religions (Buddhism, Christianity, Islam)": "বিশ্বধর্ম (বৌদ্ধ, খ্রিষ্ট, ইসলাম)",
+    "Education & Character Building": "শিক্ষা ও চরিত্র গঠন"
+  }
 }

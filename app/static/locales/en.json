@@ -24,10 +24,30 @@
   "fc_submit": "Verify Quote",
   "fc_verifying": "Verifying...",
   "fc_examples": [
-    {"type": "real", "tag": "Real", "label": "\"Arise, awake, and stop not...\"", "quote": "Arise, awake, and stop not till the goal is reached."},
-    {"type": "real", "tag": "Real", "label": "\"Strength is life, weakness is death.\"", "quote": "Strength is life, weakness is death."},
-    {"type": "fake", "tag": "Viral Trap", "label": "\"Talk to yourself once in a day...\"", "quote": "Talk to yourself once in a day, otherwise you may miss meeting an intelligent person in this world."},
-    {"type": "fake", "tag": "Viral Trap", "label": "\"Take risks in your life...\"", "quote": "Take risks in your life. If you win, you can lead! If you lose, you can guide!"}
+    {
+      "type": "real",
+      "tag": "Real",
+      "label": "\"Arise, awake, and stop not...\"",
+      "quote": "Arise, awake, and stop not till the goal is reached."
+    },
+    {
+      "type": "real",
+      "tag": "Real",
+      "label": "\"Strength is life, weakness is death.\"",
+      "quote": "Strength is life, weakness is death."
+    },
+    {
+      "type": "fake",
+      "tag": "Viral Trap",
+      "label": "\"Talk to yourself once in a day...\"",
+      "quote": "Talk to yourself once in a day, otherwise you may miss meeting an intelligent person in this world."
+    },
+    {
+      "type": "fake",
+      "tag": "Viral Trap",
+      "label": "\"Take risks in your life...\"",
+      "quote": "Take risks in your life. If you win, you can lead! If you lose, you can guide!"
+    }
   ],
   "fc_verdict_verified_title": "✓ VERIFIED VERBATIM IN THE COMPLETE WORKS",
   "fc_verdict_verified_sub": "Found exact match(es) across the 9-volume canonical corpus.",
@@ -84,5 +104,22 @@
   "drawer_translating": "Translating...",
   "drawer_translated_label": "Translated Passage",
   "footer_credit": "Crafted by <strong>Lakshmi Narayana U</strong> in collaboration with <strong>Antigravity</strong> (Google DeepMind), trained and powered by <a href=\"https://thinkingmachines.ai/tinker/\" target=\"_blank\" rel=\"noopener\"><strong>Tinker</strong></a> (Thinking Machines).",
-  "footer_source": "Public Domain Source: English Wikisource (Complete Works, Vols. 1–9)"
+  "footer_source": "Public Domain Source: English Wikisource (Complete Works, Vols. 1–9)",
+  "themes_map": {
+    "Personal Letters, Organization & Mission": "Personal Letters, Organization & Mission",
+    "Renunciation, Sannyasa & Ethics": "Renunciation, Sannyasa & Ethics",
+    "Indian History, Culture & Nationalism": "Indian History, Culture & Nationalism",
+    "Bhakti Yoga & Devotion": "Bhakti Yoga & Devotion",
+    "Maya, Atman & Brahman": "Maya, Atman & Brahman",
+    "Universal Religion & Tolerance": "Universal Religion & Tolerance",
+    "Social Reform, Caste & Women": "Social Reform, Caste & Women",
+    "Advaita Vedanta & Non-Dualism": "Advaita Vedanta & Non-Dualism",
+    "Karma Yoga & Action": "Karma Yoga & Action",
+    "Raja Yoga & Meditation": "Raja Yoga & Meditation",
+    "Science, Reason & Religion": "Science, Reason & Religion",
+    "Jnana Yoga & Knowledge": "Jnana Yoga & Knowledge",
+    "Scriptural Commentary (Gita, Upanishads, Patanjali)": "Scriptural Commentary (Gita, Upanishads, Patanjali)",
+    "World Religions (Buddhism, Christianity, Islam)": "World Religions (Buddhism, Christianity, Islam)",
+    "Education & Character Building": "Education & Character Building"
+  }
 }

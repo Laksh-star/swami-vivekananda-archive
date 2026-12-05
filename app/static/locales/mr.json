@@ -24,10 +24,30 @@
   "fc_submit": "अवतरण तपासा",
   "fc_verifying": "पडताळणी सुरू आहे...",
   "fc_examples": [
-    {"type": "real", "tag": "अस्सल", "label": "\"उठा, जागे व्हा आणि ध्येय साध्य होईपर्यंत...\"", "quote": "उठा, जागे व्हा आणि ध्येय साध्य होईपर्यंत थांबू नका."},
-    {"type": "real", "tag": "अस्सल", "label": "\"शक्ती हेच जीवन, दुर्बलता हाच मृत्यू.\"", "quote": "शक्ती हेच जीवन, दुर्बलता हाच मृत्यू."},
-    {"type": "fake", "tag": "चुकीचा प्रसार", "label": "\"दिवसातून एकदा स्वतःशी बोला...\"", "quote": "दिवसातून एकदा स्वतःशी बोला, अन्यथा या जगातील एका बुद्धिमान व्यक्तीशी भेटण्याची संधी तुम्ही गमावाल."},
-    {"type": "fake", "tag": "चुकीचा प्रसार", "label": "\"आयुष्यात धोका पत्करा, जिंकलात तर नेतृत्व...\"", "quote": "आयुष्यात धोका पत्करा. जिंकलात तर तुम्ही नेतृत्व करू शकता, हरलात तर मार्गदर्शन करू शकता."}
+    {
+      "type": "real",
+      "tag": "अस्सल",
+      "label": "\"उठा, जागे व्हा आणि ध्येय साध्य होईपर्यंत...\"",
+      "quote": "उठा, जागे व्हा आणि ध्येय साध्य होईपर्यंत थांबू नका."
+    },
+    {
+      "type": "real",
+      "tag": "अस्सल",
+      "label": "\"शक्ती हेच जीवन, दुर्बलता हाच मृत्यू.\"",
+      "quote": "शक्ती हेच जीवन, दुर्बलता हाच मृत्यू."
+    },
+    {
+      "type": "fake",
+      "tag": "चुकीचा प्रसार",
+      "label": "\"दिवसातून एकदा स्वतःशी बोला...\"",
+      "quote": "दिवसातून एकदा स्वतःशी बोला, अन्यथा या जगातील एका बुद्धिमान व्यक्तीशी भेटण्याची संधी तुम्ही गमावाल."
+    },
+    {
+      "type": "fake",
+      "tag": "चुकीचा प्रसार",
+      "label": "\"आयुष्यात धोका पत्करा, जिंकलात तर नेतृत्व...\"",
+      "quote": "आयुष्यात धोका पत्करा. जिंकलात तर तुम्ही नेतृत्व करू शकता, हरलात तर मार्गदर्शन करू शकता."
+    }
   ],
   "fc_verdict_verified_title": "✓ संपूर्ण ग्रंथावलीत शब्दशः प्रमाणित",
   "fc_verdict_verified_sub": "९ खंडांच्या अस्सल ग्रंथावलीत अचूक जुळणी आढळली.",
@@ -84,5 +104,22 @@
   "drawer_translating": "अनुवाद सुरू आहे...",
   "drawer_translated_label": "मराठी अनुवाद",
   "footer_credit": "<strong>Lakshmi Narayana U</strong> यांनी <strong>Antigravity</strong> (Google DeepMind) यांच्या सहकार्याने निर्मित; <a href=\"https://thinkingmachines.ai/tinker/\" target=\"_blank\" rel=\"noopener\"><strong>Tinker</strong></a> (Thinking Machines) द्वारे प्रशिक्षित व संचालित.",
-  "footer_source": "पब्लिक डोमेन स्रोत: इंग्लिश विकिसोर्स (Complete Works, खंड १–९)"
+  "footer_source": "पब्लिक डोमेन स्रोत: इंग्लिश विकिसोर्स (Complete Works, खंड १–९)",
+  "themes_map": {
+    "Personal Letters, Organization & Mission": "वैयक्तिक पत्रे, संघटना व कार्य",
+    "Renunciation, Sannyasa & Ethics": "त्याग, संन्यास व नीती",
+    "Indian History, Culture & Nationalism": "भारतीय इतिहास, संस्कृती व राष्ट्रवाद",
+    "Bhakti Yoga & Devotion": "भक्तियोग व भक्ती",
+    "Maya, Atman & Brahman": "माया, आत्मा व ब्रह्म",
+    "Universal Religion & Tolerance": "विश्वधर्म व सहिष्णुता",
+    "Social Reform, Caste & Women": "समाजसुधारणा, जातीव्यवस्था व स्त्री-उन्नती",
+    "Advaita Vedanta & Non-Dualism": "अद्वैत वेदांत",
+    "Karma Yoga & Action": "कर्मयोग व कर्म",
+    "Raja Yoga & Meditation": "राजयोग व ध्यान",
+    "Science, Reason & Religion": "विज्ञान, तर्क व धर्म",
+    "Jnana Yoga & Knowledge": "ज्ञानयोग व ज्ञान",
+    "Scriptural Commentary (Gita, Upanishads, Patanjali)": "शास्त्रभाष्य (गीता, उपनिषदे, पतंजली)",
+    "World Religions (Buddhism, Christianity, Islam)": "विश्वधर्म (बौद्ध, ख्रिस्ती, इस्लाम)",
+    "Education & Character Building": "शिक्षण व चारित्र्य घडण"
+  }
 }

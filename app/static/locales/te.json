@@ -24,10 +24,30 @@
   "fc_submit": "ఉల్లేఖనాన్ని తనిఖీ చేయండి",
   "fc_verifying": "తనిఖీ జరుగుతోంది...",
   "fc_examples": [
-    {"type": "real", "tag": "ప్రామాణికం", "label": "\"లేవండి, మేల్కొనండి; గమ్యాన్ని చేరేవరకు...\"", "quote": "లేవండి, మేల్కొనండి; గమ్యాన్ని చేరేవరకు ఆగకండి."},
-    {"type": "real", "tag": "ప్రామాణికం", "label": "\"బలమే జీవనం, బలహీనతే మరణం.\"", "quote": "బలమే జీవనం, బలహీనతే మరణం."},
-    {"type": "fake", "tag": "అపోహ", "label": "\"రోజుకు ఒక్కసారైనా మీతో మీరు మాట్లాడుకోండి...\"", "quote": "రోజుకు ఒక్కసారైనా మీతో మీరు మాట్లాడుకోండి, లేకపోతే ఈ ప్రపంచంలో ఒక తెలివైన వ్యక్తిని కలిసే అవకాశం కోల్పోతారు."},
-    {"type": "fake", "tag": "అపోహ", "label": "\"జీవితంలో రిస్క్ తీసుకోండి, గెలిస్తే నాయకత్వం...\"", "quote": "జీవితంలో రిస్క్ తీసుకోండి. గెలిస్తే నాయకత్వం వహించవచ్చు, ఓడిపోతే మార్గదర్శనం చేయవచ్చు."}
+    {
+      "type": "real",
+      "tag": "ప్రామాణికం",
+      "label": "\"లేవండి, మేల్కొనండి; గమ్యాన్ని చేరేవరకు...\"",
+      "quote": "లేవండి, మేల్కొనండి; గమ్యాన్ని చేరేవరకు ఆగకండి."
+    },
+    {
+      "type": "real",
+      "tag": "ప్రామాణికం",
+      "label": "\"బలమే జీవనం, బలహీనతే మరణం.\"",
+      "quote": "బలమే జీవనం, బలహీనతే మరణం."
+    },
+    {
+      "type": "fake",
+      "tag": "అపోహ",
+      "label": "\"రోజుకు ఒక్కసారైనా మీతో మీరు మాట్లాడుకోండి...\"",
+      "quote": "రోజుకు ఒక్కసారైనా మీతో మీరు మాట్లాడుకోండి, లేకపోతే ఈ ప్రపంచంలో ఒక తెలివైన వ్యక్తిని కలిసే అవకాశం కోల్పోతారు."
+    },
+    {
+      "type": "fake",
+      "tag": "అపోహ",
+      "label": "\"జీవితంలో రిస్క్ తీసుకోండి, గెలిస్తే నాయకత్వం...\"",
+      "quote": "జీవితంలో రిస్క్ తీసుకోండి. గెలిస్తే నాయకత్వం వహించవచ్చు, ఓడిపోతే మార్గదర్శనం చేయవచ్చు."
+    }
   ],
   "fc_verdict_verified_title": "✓ సంపూర్ణ రచనల్లో అక్షరాలా ధృవీకరించబడింది",
   "fc_verdict_verified_sub": "9 సంపుటాల ప్రామాణిక గ్రంథంలో ఖచ్చితమైన సరిపోలిక లభించింది.",
@@ -84,5 +104,22 @@
   "drawer_translating": "అనువదిస్తోంది...",
   "drawer_translated_label": "తెలుగు అనువాదం",
   "footer_credit": "<strong>Lakshmi Narayana U</strong> మరియు <strong>Antigravity</strong> (Google DeepMind) సహకారంతో రూపొందించబడింది; <a href=\"https://thinkingmachines.ai/tinker/\" target=\"_blank\" rel=\"noopener\"><strong>Tinker</strong></a> (Thinking Machines) ద్వారా శిక్షణ మరియు నిర్వహణ.",
-  "footer_source": "పబ్లిక్ డొమైన్ మూలం: ఇంగ్లీష్ వికీసోర్స్ (Complete Works, సంపుటాలు 1–9)"
+  "footer_source": "పబ్లిక్ డొమైన్ మూలం: ఇంగ్లీష్ వికీసోర్స్ (Complete Works, సంపుటాలు 1–9)",
+  "themes_map": {
+    "Personal Letters, Organization & Mission": "వ్యక్తిగత ఉత్తరాలు, సంస్థ & ఆశయం",
+    "Renunciation, Sannyasa & Ethics": "త్యాగం, సన్యాసం & నీతిశాస్త్రం",
+    "Indian History, Culture & Nationalism": "భారత చరిత్ర, సంస్కృతి & జాతీయత",
+    "Bhakti Yoga & Devotion": "భక్తియోగం & భక్తి",
+    "Maya, Atman & Brahman": "మాయ, ఆత్మ & బ్రహ్మం",
+    "Universal Religion & Tolerance": "విశ్వమతం & సహనం",
+    "Social Reform, Caste & Women": "సామాజిక సంస్కరణ, కులం & మహిళలు",
+    "Advaita Vedanta & Non-Dualism": "అద్వైత వేదాంతం",
+    "Karma Yoga & Action": "కర్మయోగం & కర్మ",
+    "Raja Yoga & Meditation": "రాజయోగం & ధ్యానం",
+    "Science, Reason & Religion": "విజ్ఞానం, హేతువాదం & మతం",
+    "Jnana Yoga & Knowledge": "జ్ఞానయోగం & జ్ఞానం",
+    "Scriptural Commentary (Gita, Upanishads, Patanjali)": "శాస్త్ర వ్యాఖ్యానం (గీత, ఉపనిషత్తులు, పతంజలి)",
+    "World Religions (Buddhism, Christianity, Islam)": "ప్రపంచ మతాలు (బౌద్ధం, క్రైస్తవం, ఇస్లాం)",
+    "Education & Character Building": "విద్య & శీల నిర్మాణం"
+  }
 }
