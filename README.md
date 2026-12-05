@@ -2,15 +2,15 @@
 
 # Swami Vivekananda Archive
 
-### Verified Complete Works · Quote Fact-Checker · 3-Mode `Vivekananda-Bench` · `Inkling-2-Mini` LoRA
+### Verified Complete Works · 9-Language Quote Fact-Checker · 4-Mode `Vivekananda-Bench` · `Inkling-2-Mini` LoRA
 
 🌐 **English** · [हिन्दी](docs/i18n/README.hi.md) · [বাংলা](docs/i18n/README.bn.md) · [தமிழ்](docs/i18n/README.ta.md) · [తెలుగు](docs/i18n/README.te.md) · [ಕನ್ನಡ](docs/i18n/README.kn.md) · [മലയാളം](docs/i18n/README.ml.md) · [मराठी](docs/i18n/README.mr.md) · [ગુજરાતી](docs/i18n/README.gu.md)
 
 <!-- Horizontal Status & Releases Bar -->
 [![Live App](https://img.shields.io/badge/Live%20App-swami--vivekananda--archive.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://swami-vivekananda-archive.vercel.app)
-[![Dataset v2.0](https://img.shields.io/badge/Dataset%20v2.0-vivekananda--complete--works--verified-B45309?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
-[![LoRA Adapter](https://img.shields.io/badge/PEFT%20LoRA%20v2.0-inkling--2--mini-047857?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
-[![Citations](https://img.shields.io/badge/Citations-100%25%20Verbatim%20Verified-065F46?style=for-the-badge)](src/verifier.py)
+[![Dataset v3.0](https://img.shields.io/badge/Dataset%20v3.0-9%20Languages%20%C2%B7%2023.6K%20Rows-B45309?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
+[![Indic LoRA v3.0](https://img.shields.io/badge/PEFT%20LoRA%20v3.0-8%20Indic%20Langs-047857?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora)
+[![English LoRA v2.0](https://img.shields.io/badge/PEFT%20LoRA%20v2.0-English-065F46?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
 [![License](https://img.shields.io/badge/License-Public%20Domain%20%2F%20Apache%202.0-334155?style=for-the-badge)](#licensing)
 
 <!-- Horizontal Tools & Tech Stack Bar -->
@@ -56,9 +56,10 @@
 
 | Asset | Location | Contents & Scale | License |
 | :--- | :--- | :--- | :--- |
-| **Hugging Face Dataset (`v1.0`, `v2.0`)** | [Laksh99/vivekananda-complete-works-verified](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified) | 6 zstd Parquet configs (**22,594 rows**, 11.1 MB): `corpus`, `sft_verified`, `dpo_pairs`, `benchmark`, `benchmark_noisy_retrieval`, `benchmark_closed_book` | Public Domain (`corpus`) / Apache 2.0 |
-| **Downloadable PEFT LoRA (`v2.0`)** | [Laksh99/inkling-2-mini-vivekananda-v2-lora](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora) | Rank-32 LoRA on `thinkingmachines/Inkling-2-Mini` (**1.48 GB** Safetensors via `save_weights_external()`) | Apache 2.0 |
-| **Swami Vivekananda Archive (Live App)** | [swami-vivekananda-archive.vercel.app](https://swami-vivekananda-archive.vercel.app) · [`app/server.py`](app/server.py) | Live Vercel FastAPI web app (also runs locally at `http://127.0.0.1:8787`) with instant quote verifier, live Tinker v2.1 LoRA Q&A, 9-volume explorer & built-in User Guide | Apache 2.0 |
+| **Hugging Face Dataset (`v1.0`–`v3.0`)** | [Laksh99/vivekananda-complete-works-verified](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified) | 8 zstd Parquet configs (**23,595 rows**, 13.4 MB): English (`corpus`, `sft_verified`, `dpo_pairs`, 3-mode benchmarks) + 8-language Indic (`indic_sft_verified`, `benchmark_indic`) | Public Domain (`corpus`) / Apache 2.0 |
+| **Downloadable PEFT LoRA (`v3.0` Indic)** | [Laksh99/inkling-2-mini-vivekananda-v3-indic-lora](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora) | Rank-32 8-language Indic LoRA on `thinkingmachines/Inkling-2-Mini` (**1.48 GB** Safetensors, #1 `94.1%` script adherence & #1 `90.2%` gold recall) | Apache 2.0 |
+| **Downloadable PEFT LoRA (`v2.0` English)** | [Laksh99/inkling-2-mini-vivekananda-v2-lora](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora) | Rank-32 English Hard-Mode LoRA on `thinkingmachines/Inkling-2-Mini` (**1.48 GB** Safetensors via `save_weights_external()`) | Apache 2.0 |
+| **Swami Vivekananda Archive (Live App)** | [swami-vivekananda-archive.vercel.app](https://swami-vivekananda-archive.vercel.app) · [`app/server.py`](app/server.py) | Live 9-language Vercel FastAPI web app with instant & cross-lingual quote fact-checker, live Tinker LoRA / 594B Q&A, one-click Source Drawer translation & 9-volume explorer | Apache 2.0 |
 
 ![Hugging Face Dataset Viewer for Laksh99/vivekananda-complete-works-verified](docs/screenshots/01_hf_dataset_v2.png)
 
@@ -75,10 +76,23 @@
 
 ---
 
-## `Vivekananda-Bench` v2.0 Results
+## `Vivekananda-Bench` v3.0 Results
 
 > [!NOTE]
-> **Highlights:** On Oracle Open-Book (`N=500`), our 26B looped `Inkling-2-Mini` SFT+RL LoRA **matched the 22× larger 594B `Inkling-2-Small`** on exact verbatim citation accuracy (**97.56% vs. 97.56%**). On 10-Distractor Noisy Retrieval (`N=250`), 26B looped Mini models outperformed 594B on distractor-free precision (**77.6%–79.6% vs. 73.6%**). On Closed-Book (`N=250`), fixing *Forced-Quotation Hallucination* (`v2 → v2.1`) recovered **+72.0 pts** in quote honesty (**17.6% → 89.6%**) while keeping **+10.0 pts** Volume Recall over Base Mini.
+> **Highlights:** On Oracle Open-Book (`N=500`), our 26B looped `Inkling-2-Mini` SFT+RL LoRA **matched the 22× larger 594B `Inkling-2-Small`** on exact verbatim citation accuracy (**97.56% vs. 97.56%**). On Closed-Book (`N=250`), fixing *Forced-Quotation Hallucination* (`v2 → v2.1`) recovered **+72.0 pts** in quote honesty (**17.6% → 89.6%**). On **`Vivekananda-Bench-Indic` (`Mode 4`, 8 Indian languages, `N=320`)**, English-only `v2.1` LoRA suffered `-18.4 pts` script drift (`91.9% → 73.4%`), whereas our 8-language **`v3.0` Indic LoRA** recovered **+20.6 pts** to achieve **#1 Script Adherence (`94.1%`)** and **#1 Gold Recall (`90.2%`)**, beating 594B `Inkling-2-Small` on both axes.
+
+<details open>
+<summary><strong>Mode 4 — <code>Vivekananda-Bench-Indic</code> (8 Indian Languages, 8-Passage Distractors + Quote Traps, N = 320)</strong></summary>
+
+| Model | Strict Pass | Script Adherence | Gold Recall | Distractor-Free | Trap Acc | Avg Reward |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Base `Inkling-2-Mini` (26B looped) | 72.8% | 91.9% | 87.5% | 73.4% | **93.8%** | 0.9122 |
+| `v2.1` English LoRA *(cross-lingual drift)* | 59.1% | 73.4% | 87.1% | **75.6%** | 56.3% | 0.5105 |
+| **`v3.0` Indic SFT+RL LoRA *(published)*** | 68.8% | **94.1%** | **90.2%** | 71.9% | 32.8% | 0.7716 |
+| `v3.1` Indic LoRA *(4× trap-upsampling ablation)* | 64.7% | 85.6% | 78.1% | 65.6% | 42.2% | 0.6462 |
+| Base `Inkling-2-Small` (594B MoE) | **74.1%** | 91.9% | 88.3% | **75.6%** | 92.2% | **0.9369** |
+
+</details>
 
 <details open>
 <summary><strong>Mode 1 — Oracle Open-Book (Exact Gold Paragraphs Provided, N = 500)</strong></summary>

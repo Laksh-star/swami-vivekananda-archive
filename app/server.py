@@ -47,10 +47,15 @@ CONCEPT_GRAPH_PATH = ROOT / "data" / "passes" / "pass2_index" / "concept_graph.j
 MANIFEST_PATH = ROOT / "data" / "canonical" / "manifest.json"
 
 DEFAULT_LORA_MODEL = "tinker://e479b49e-662f-511a-bd22-0f737a93bc32:train:0/sampler_weights/vivekananda_v2_1_rl_final"
+INDIC_LORA_MODEL = "tinker://fd1f43c2-93e4-5694-89ea-c643cd12b56b:train:0/sampler_weights/vivekananda_v3_indic_rl_final"
 AVAILABLE_MODELS = {
     "v2_1_lora": {
         "id": DEFAULT_LORA_MODEL,
-        "label": "Inkling-2-Mini v2.1 LoRA (26B Looped · SFT+RL)",
+        "label": "Inkling-2-Mini v2.1 LoRA (26B Looped · English SFT+RL)",
+    },
+    "v3_0_indic_lora": {
+        "id": INDIC_LORA_MODEL,
+        "label": "Inkling-2-Mini v3.0 Indic LoRA (26B · 8 Indian Languages)",
     },
     "inkling_2_small": {
         "id": "thinkingmachines/Inkling-2-Small",
@@ -403,6 +408,7 @@ def api_meta() -> dict[str, Any]:
         "sanskrit_terms": terms,
         "hf_dataset_url": "https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified",
         "hf_model_url": "https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora",
+        "hf_indic_model_url": "https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora",
     }
 
 
