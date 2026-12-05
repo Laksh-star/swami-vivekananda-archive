@@ -221,9 +221,10 @@ def bridge_to_english(text: str, src_lang: str, request: Request, kind: str = "q
     sys_msg = (
         "You are a precise translator for The Complete Works of Swami Vivekananda (English canonical edition). "
         "Translate the user's input from "
-        f"{lang_info['name']} ({lang_info['native']}) into faithful, natural 19th/early-20th-century scholarly English "
-        "matching Vivekananda's vocabulary (e.g., Arise, awake, stop not till the goal is reached; Strength is life, weakness is death; Maya, Atman, Brahman, Karma Yoga, renunciation). "
-        'Return ONLY valid JSON: {"english": "faithful English translation", "keywords": "4 to 7 distinctive English search keywords"}.'
+        f"{lang_info['name']} ({lang_info['native']}) into faithful, exact English preserving negation, subject, and intent "
+        "(for example, 'not to deify/idolize X' must stay 'not to deify/idolize X', never invert or split the clause). "
+        "Use Vivekananda's canonical vocabulary where relevant (e.g., Arise, awake, stop not till the goal is reached; Strength is life, weakness is death; Maya, Atman, Brahman, Ramakrishna, Incarnation, Avatara, Karma Yoga). "
+        'Return ONLY valid JSON: {"english": "faithful English translation", "keywords": "4 to 8 distinctive English search keywords"}.'
     )
     resp = client.chat.completions.create(
         model=model_id,
@@ -242,6 +243,74 @@ def bridge_to_english(text: str, src_lang: str, request: Request, kind: str = "q
     except Exception:
         cleaned = raw.strip() or text
         result = {"english": cleaned, "keywords": cleaned}
+
+    with _cache_lock:
+        if len(_bridge_cache) > 256:
+            _bridge_cache.clear()
+        _bridge_cache[cache_key] = result
+    return result
+
+
+def plan_qa_retrieval(question: str, src_lang: str, request: Request) -> dict[str, Any]:
+    """Unified scholarly query planner for both English and Indian-language Q&A.
+
+    Fixes spelling typos (e.g. Paramahasma -> Ramakrishna Paramahamsa), preserves exact intent
+    across Indian languages, detects section filters (e.g. 'letters' -> 'epistle'), and expands
+    modern wording into 19th-century Vivekananda vocabulary so English and Indic queries retrieve
+    the exact same canonical passages.
+    """
+    cache_key = ("qa_plan", src_lang, question.strip())
+    with _cache_lock:
+        if cache_key in _bridge_cache:
+            return _bridge_cache[cache_key]
+
+    lang_info = SUPPORTED_LANGUAGES.get(src_lang, SUPPORTED_LANGUAGES["en"])
+    effective_key = check_ai_guard(request, "inkling_2_small")
+    model_id = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["inkling_2_small"])["id"]
+    client = get_tinker_client()
+    sys_msg = (
+        "You are a search-query planner for an SQLite FTS5 index of The Complete Works of Swami Vivekananda (1893-1902 English edition).\n"
+        f"The user's question is in {lang_info['name']} ({lang_info['native']}).\n"
+        "TASKS:\n"
+        "1. `english`: Faithfully translate (or clean typos if already English) the question into clear English, strictly preserving negation and intent "
+        "(e.g., Telugu 'రామకృష్ణ పరమహంసను దేవుడిని చేసి విగ్రహారాధన వద్దు అని ఉత్తరాలలో చెప్పారా' = 'Did Swami Vivekananda say in his letters that we should not deify/idolize Ramakrishna Paramahamsa?').\n"
+        "2. `anchor_terms`: 1 to 2 core single-word proper nouns or primary topic anchors that MUST appear in the retrieved passages (e.g., ['ramakrishna'], ['maya'], ['education'], ['karma']). Omit generic words like 'swami', 'vivekananda', 'letters', 'say'.\n"
+        "3. `concept_terms`: 5 to 9 single-word 19th-century Vivekananda vocabulary terms & synonyms matching the question's actual theme "
+        "(e.g., for idolizing/deifying Ramakrishna: ['incarnation', 'avatara', 'god', 'worship', 'preach', 'sect', 'idol', 'personal', 'name', 'trumpet']).\n"
+        "4. `section_type`: If the user explicitly asks about his letters/epistles, output 'epistle'; lectures -> 'lecture'; poems -> 'poem'; conversations -> 'conversation'; otherwise null.\n"
+        'Return ONLY valid JSON: {"english": "...", "anchor_terms": ["..."], "concept_terms": ["..."], "section_type": "epistle" | null}.'
+    )
+    resp = client.chat.completions.create(
+        model=model_id,
+        messages=[{"role": "system", "content": sys_msg}, {"role": "user", "content": question}],
+        temperature=0.0,
+        max_tokens=450,
+        reasoning_effort="low",
+    )
+    raw = resp.choices[0].message.content or ""
+    try:
+        parsed = extract_json_payload(raw)
+        sec = parsed.get("section_type")
+        if sec not in ("epistle", "lecture", "conversation", "poem", "treatise"):
+            sec = None
+        anchors = [
+            strip_diacritics(normalize_for_match(str(t))).split()[0]
+            for t in (parsed.get("anchor_terms") or [])
+            if str(t).strip()
+        ]
+        concepts = [
+            strip_diacritics(normalize_for_match(str(t))).split()[0]
+            for t in (parsed.get("concept_terms") or [])
+            if str(t).strip()
+        ]
+        result = {
+            "english": str(parsed.get("english") or question).strip(),
+            "anchor_terms": [t for t in anchors if len(t) >= 3 and t not in STOPWORDS][:2],
+            "concept_terms": [t for t in concepts if len(t) >= 3 and t not in STOPWORDS][:10],
+            "section_type": sec,
+        }
+    except Exception:
+        result = {"english": question, "anchor_terms": [], "concept_terms": [], "section_type": None}
 
     with _cache_lock:
         if len(_bridge_cache) > 256:
@@ -292,38 +361,33 @@ def audit_multilingual_answer(answer: str, citations: list[Any]) -> dict[str, An
     }
 
 
-def fts_search(query: str, limit: int = 10, volume: int | None = None, diverse_volumes: bool = False) -> list[dict]:
-    norm_q = strip_diacritics(normalize_for_match(query))
-    toks = [t for t in norm_q.split() if len(t) >= 3 and t not in STOPWORDS]
-    if not toks:
-        toks = [t for t in norm_q.split() if len(t) >= 2]
-    if not toks:
-        return []
-
-    top_toks = sorted(set(toks), key=len, reverse=True)[:8]
-    fts_or = " OR ".join(f'"{t}"' for t in top_toks)
-
+def _run_fts_raw(
+    fts_expr: str,
+    limit: int,
+    volume: int | None = None,
+    section_type: str | None = None,
+) -> list[dict]:
     sql = (
         "SELECT p.id, p.doc_id, p.volume, p.section_type, p.title, p.path, p.text, bm25(paragraphs_fts) AS rank "
         "FROM paragraphs_fts f JOIN paragraphs p ON p.id = f.id "
         "WHERE paragraphs_fts MATCH ? "
     )
-    params: list[Any] = [fts_or]
+    params: list[Any] = [fts_expr]
     if volume is not None:
         sql += "AND p.volume = ? "
         params.append(volume)
+    if section_type is not None:
+        sql += "AND p.section_type = ? "
+        params.append(section_type)
     sql += "ORDER BY rank LIMIT ?"
-    params.append(limit * 5 if diverse_volumes else limit)
-
+    params.append(limit)
     try:
-        rows = [dict(r) for r in verifier.conn.execute(sql, params).fetchall()]
+        return [dict(r) for r in verifier.conn.execute(sql, params).fetchall()]
     except Exception:
         return []
 
-    if not diverse_volumes:
-        return rows[:limit]
 
-    # Balance results across volumes & documents so cross-volume questions get rich coverage
+def _diversify_rows(rows: list[dict], limit: int) -> list[dict]:
     picked: list[dict] = []
     seen_ids: set[str] = set()
     vol_counts: dict[int, int] = {}
@@ -331,9 +395,11 @@ def fts_search(query: str, limit: int = 10, volume: int | None = None, diverse_v
     for r in rows:
         if len(picked) >= limit:
             break
+        if r["id"] in seen_ids:
+            continue
         v = int(r["volume"])
         d = r["doc_id"]
-        if vol_counts.get(v, 0) >= 3 or doc_counts.get(d, 0) >= 2:
+        if vol_counts.get(v, 0) >= 4 or doc_counts.get(d, 0) >= 2:
             continue
         seen_ids.add(r["id"])
         picked.append(r)
@@ -346,6 +412,75 @@ def fts_search(query: str, limit: int = 10, volume: int | None = None, diverse_v
             picked.append(r)
             seen_ids.add(r["id"])
     return picked
+
+
+def fts_search(
+    query: str,
+    limit: int = 10,
+    volume: int | None = None,
+    diverse_volumes: bool = False,
+    section_type: str | None = None,
+) -> list[dict]:
+    norm_q = strip_diacritics(normalize_for_match(query))
+    toks = [t for t in norm_q.split() if len(t) >= 3 and t not in STOPWORDS]
+    if not toks:
+        toks = [t for t in norm_q.split() if len(t) >= 2]
+    if not toks:
+        return []
+
+    top_toks = sorted(set(toks), key=len, reverse=True)[:8]
+    fts_or = " OR ".join(f'"{t}"' for t in top_toks)
+    rows = _run_fts_raw(fts_or, limit * 5 if diverse_volumes else limit, volume=volume, section_type=section_type)
+    if not diverse_volumes:
+        return rows[:limit]
+    return _diversify_rows(rows, limit)
+
+
+def planned_fts_search(
+    plan: dict[str, Any],
+    fallback_query: str,
+    limit: int = 10,
+    volume: int | None = None,
+) -> list[dict]:
+    """Precision-first FTS5 retrieval combining anchor AND concept intersection + section filter."""
+    anchors = plan.get("anchor_terms") or []
+    concepts = plan.get("concept_terms") or []
+    sec = plan.get("section_type")
+    pool: list[dict] = []
+    seen: set[str] = set()
+
+    def _add(batch: list[dict]) -> None:
+        for r in batch:
+            if r["id"] not in seen:
+                seen.add(r["id"])
+                pool.append(r)
+
+    # Tier 1: Anchor AND (Concepts) within requested section_type (e.g., epistles!)
+    if anchors and concepts:
+        anchor_expr = " AND ".join(f'"{a}"' for a in anchors)
+        concept_expr = " OR ".join(f'"{c}"' for c in concepts)
+        strict_expr = f"({anchor_expr}) AND ({concept_expr})"
+        if sec:
+            _add(_run_fts_raw(strict_expr, limit * 3, volume=volume, section_type=sec))
+        _add(_run_fts_raw(strict_expr, limit * 3, volume=volume, section_type=None))
+
+    # Tier 2: Single primary anchor AND (Concepts) if multi-anchor was too narrow
+    if len(pool) < limit and len(anchors) >= 2 and concepts:
+        concept_expr = " OR ".join(f'"{c}"' for c in concepts)
+        for a in anchors:
+            expr = f'"{a}" AND ({concept_expr})'
+            if sec:
+                _add(_run_fts_raw(expr, limit * 2, volume=volume, section_type=sec))
+            _add(_run_fts_raw(expr, limit * 2, volume=volume, section_type=None))
+
+    # Tier 3: Broad OR fallback using planned English + concepts
+    if len(pool) < limit:
+        broad_q = " ".join([plan.get("english") or fallback_query] + anchors + concepts)
+        if sec:
+            _add(fts_search(broad_q, limit=limit * 2, volume=volume, diverse_volumes=False, section_type=sec))
+        _add(fts_search(broad_q, limit=limit * 3, volume=volume, diverse_volumes=False, section_type=None))
+
+    return _diversify_rows(pool, limit)
 
 
 def get_neighbor_paragraphs(pid: str, window: int = 1) -> dict[str, Any]:
@@ -672,26 +807,23 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
     ui_lang = req.lang if req.lang in SUPPORTED_LANGUAGES else "en"
     detected_lang = detect_script_language(question, ui_lang)
     target_lang = ui_lang if ui_lang != "en" else detected_lang
-    search_question = question
     translated_question: str | None = None
 
+    # Unified scholarly retrieval planner for BOTH English & Indian languages so typos,
+    # epistle/letter filters, and 19th-century Vivekananda synonyms retrieve identical canonical sources
+    plan = plan_qa_retrieval(question, detected_lang, request)
     if detected_lang != "en":
-        bridged = bridge_to_english(question, detected_lang, request, kind="question")
-        search_question = f"{bridged['english']} {bridged['keywords']}"
-        translated_question = bridged["english"]
+        translated_question = plan["english"]
 
-    passages = fts_search(search_question, limit=req.top_k, volume=req.volume, diverse_volumes=(req.volume is None))
+    passages = planned_fts_search(plan, fallback_query=question, limit=req.top_k, volume=req.volume)
     if not passages:
         raise HTTPException(status_code=404, detail="No matching passages found in the Complete Works.")
 
-    # Prefer Inkling-2-Small (594B) when synthesizing in Indic scripts if user kept default English LoRA
+    # Prefer Inkling-2-Small (594B) when synthesizing in Indic scripts if user kept English-only LoRA
     requested_model = req.model_key
     if target_lang != "en" and requested_model == "v2_1_lora":
         requested_model = "inkling_2_small"
 
-    effective_key = check_ai_guard(request, requested_model)
-    model_cfg = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["v2_1_lora"])
-    model_id = model_cfg["id"]
     ctx = "\n\n".join(
         f"[{p['id']}] (Vol. {p['volume']} | {p['section_type']} | {p['title']}) {p['text']}" for p in passages
     )
@@ -709,41 +841,45 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
             f"- Every 'quote' in the 'citations' array MUST remain an EXACT CHARACTER-FOR-CHARACTER VERBATIM ENGLISH SUBSTRING from the cited canonical passage so our deterministic verifier can audit it."
         )
 
-    client = get_tinker_client()
-    resp = client.chat.completions.create(
-        model=model_id,
-        messages=[{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
-        temperature=0.2,
-        max_tokens=2400,
-        reasoning_effort="low",
-    )
-    raw = resp.choices[0].message.content or ""
-    try:
-        parsed = extract_json_payload(raw)
-        answer = str(parsed.get("answer", ""))
-        citations = parsed.get("citations") or []
-    except Exception:
-        answer = raw
-        citations = []
-
-    # Run deterministic verifier live on the model output!
-    if target_lang == "en":
-        audit_obj = verifier.audit_row(
-            {
-                "bucket": "qa",
-                "question": question,
-                "answer": answer,
-                "citations": citations,
-            }
+    def _run_model(mkey: str) -> tuple[dict[str, str], str, list[Any], dict[str, Any]]:
+        eff_key = check_ai_guard(request, mkey)
+        mcfg = AVAILABLE_MODELS.get(eff_key, AVAILABLE_MODELS["v2_1_lora"])
+        client = get_tinker_client()
+        resp = client.chat.completions.create(
+            model=mcfg["id"],
+            messages=[{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
+            temperature=0.15,
+            max_tokens=2400,
+            reasoning_effort="low",
         )
-        audit_dict = {
-            "passed": audit_obj.passed,
-            "valid_citations": audit_obj.valid_citations,
-            "verified_quotes": audit_obj.verified_quotes,
-            "errors": audit_obj.errors,
-        }
-    else:
-        audit_dict = audit_multilingual_answer(answer, citations)
+        raw = resp.choices[0].message.content or ""
+        try:
+            parsed = extract_json_payload(raw)
+            ans = str(parsed.get("answer", ""))
+            cites = parsed.get("citations") or []
+        except Exception:
+            ans = raw
+            cites = []
+        if target_lang == "en":
+            a_obj = verifier.audit_row({"bucket": "qa", "question": question, "answer": ans, "citations": cites})
+            a_dict = {
+                "passed": a_obj.passed,
+                "valid_citations": a_obj.valid_citations,
+                "verified_quotes": a_obj.verified_quotes,
+                "errors": a_obj.errors,
+            }
+        else:
+            a_dict = audit_multilingual_answer(ans, cites)
+        return mcfg, ans, cites, a_dict
+
+    model_cfg, answer, citations, audit_dict = _run_model(requested_model)
+
+    # Zero-hallucination safety fallback: if a 26B LoRA failed verbatim verification (0 verified quotes),
+    # automatically retry once with 594B Inkling-2-Small so readers get grounded verified scholarship.
+    if not audit_dict["passed"] and requested_model in ("v2_1_lora", "v3_0_indic_lora"):
+        fb_cfg, fb_ans, fb_cites, fb_audit = _run_model("inkling_2_small")
+        if fb_audit["verified_quotes"] > audit_dict["verified_quotes"] or fb_audit["passed"]:
+            model_cfg, answer, citations, audit_dict = fb_cfg, fb_ans, fb_cites, fb_audit
 
     enriched_citations = []
     for c in citations:

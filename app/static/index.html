@@ -995,10 +995,28 @@
       setText('footerSource', loc.footer_source);
     }
 
-    async function setLanguage(code, updateUrl = true) {
+    async function setLanguage(code, updateUrl = true, clearWorkspace = false) {
       try {
         const loc = await loadLocale(code);
         applyLocale(loc);
+        if (clearWorkspace) {
+          // Clear previous-language inputs, results, and drawer so the workspace refreshes cleanly
+          document.getElementById('fcInput').value = '';
+          document.getElementById('fcResult').innerHTML = '';
+          document.getElementById('qaInput').value = '';
+          document.getElementById('qaResult').innerHTML = '';
+          document.getElementById('expSearch').value = '';
+          document.getElementById('explorerMain').innerHTML =
+            `<div class="card"><p class="subtitle" id="expEmpty" style="margin:0;">${esc(loc.exp_empty || '')}</p></div>`;
+          document.getElementById('drawerBackdrop').classList.remove('open');
+          // Keep the Q&A model dropdown transparently aligned with the chosen language
+          const qaModelEl = document.getElementById('qaModel');
+          if (loc.code !== 'en' && qaModelEl.value === 'v2_1_lora') {
+            qaModelEl.value = 'inkling_2_small';
+          } else if (loc.code === 'en' && qaModelEl.value === 'v3_0_indic_lora') {
+            qaModelEl.value = 'v2_1_lora';
+          }
+        }
         try { localStorage.setItem('sva_lang', loc.code); } catch {}
         if (updateUrl) {
           const url = new URL(window.location.href);
@@ -1011,7 +1029,7 @@
       }
     }
 
-    document.getElementById('langSelect').onchange = (e) => setLanguage(e.target.value, true);
+    document.getElementById('langSelect').onchange = (e) => setLanguage(e.target.value, true, true);
 
     function highlightVerbatim(text, quote) {
       const safe = esc(text);
@@ -1352,7 +1370,10 @@
       let savedLang = 'en';
       try { savedLang = localStorage.getItem('sva_lang') || 'en'; } catch {}
       const initLang = (urlLang && SUPPORTED_CODES.has(urlLang)) ? urlLang : (SUPPORTED_CODES.has(savedLang) ? savedLang : 'en');
-      await setLanguage(initLang, false);
+      await setLanguage(initLang, false, false);
+      if (initLang !== 'en') {
+        document.getElementById('qaModel').value = 'inkling_2_small';
+      }
 
       const res = await fetch('/api/meta');
       metaCache = await res.json();
