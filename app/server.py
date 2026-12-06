@@ -51,11 +51,11 @@ INDIC_LORA_MODEL = "tinker://fd1f43c2-93e4-5694-89ea-c643cd12b56b:train:0/sample
 AVAILABLE_MODELS = {
     "v2_1_lora": {
         "id": DEFAULT_LORA_MODEL,
-        "label": "Inkling-2-Mini v2.1 LoRA (26B Looped · English SFT+RL)",
+        "label": "Vivekananda v2.1 English LoRA (26B · Inkling-2-Mini SFT+RL)",
     },
     "v3_0_indic_lora": {
         "id": INDIC_LORA_MODEL,
-        "label": "Inkling-2-Mini v3.0 Indic LoRA (26B · 8 Indian Languages)",
+        "label": "Vivekananda v3.0 Multilingual LoRA (26B · 8 Indian Languages)",
     },
     "inkling_2_small": {
         "id": "thinkingmachines/Inkling-2-Small",

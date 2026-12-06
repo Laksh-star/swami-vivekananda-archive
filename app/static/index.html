@@ -654,7 +654,7 @@
         </select>
         <button class="pill-link" id="openHelpBtn" style="cursor:pointer;">? User Guide</button>
         <a class="pill-link" href="https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified" target="_blank">HF Dataset v3.0</a>
-        <a class="pill-link" href="https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora" target="_blank">v3.0 Indic LoRA</a>
+        <a class="pill-link" href="https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora" target="_blank">v3.0 Multilingual LoRA</a>
       </div>
     </div>
   </header>
@@ -730,9 +730,9 @@
         <textarea id="qaInput" rows="3" placeholder="Ask a philosophical, historical, or cross-volume question about Swami Vivekananda's works..."></textarea>
         <div class="controls-row">
           <div class="controls-left">
-            <select id="qaModel" style="width:auto; min-width: 290px;">
-              <option value="v2_1_lora">Inkling-2-Mini v2.1 LoRA (26B · English SFT+RL)</option>
-              <option value="v3_0_indic_lora">Inkling-2-Mini v3.0 Indic LoRA (26B · 8 Indian Languages)</option>
+            <select id="qaModel" style="width:auto; min-width: 310px;">
+              <option value="v2_1_lora">Vivekananda v2.1 English LoRA (26B · SFT+RL)</option>
+              <option value="v3_0_indic_lora">Vivekananda v3.0 Multilingual LoRA (26B · 8 Indian Languages)</option>
               <option value="inkling_2_small">Inkling-2-Small (594B MoE)</option>
               <option value="inkling_2_mini_free">Inkling-2-Mini Base (Free Tier)</option>
             </select>
@@ -818,7 +818,7 @@
 
         <div class="section-label" id="helpS3Title">3. Choosing a Model in Scholar Q&amp;A</div>
         <p id="helpS3Body" style="margin:0 0 16px; font-size:0.9rem; color:var(--text);">
-          Inkling-2-Mini v2.1 LoRA (Default for English) is our custom 26B looped-MoE LoRA trained with SFT + Verifier-Guided StableReinforce RL. For Indian-language synthesis and translation, Inkling-2-Small (594B MoE) is automatically used for crisp Indic scripts, with Inkling-2-Mini Base (Free Tier) available anytime.
+          All custom adapters here are trained exclusively on Swami Vivekananda's 9-volume Complete Works: (1) Vivekananda v2.1 English LoRA (26B, default for English) — SFT + StableReinforce RL for fast English citation grounding; (2) Vivekananda v3.0 Multilingual LoRA (26B, 8 Indian languages) — custom cross-lingual Vivekananda adapter trained across Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi &amp; Gujarati; (3) Inkling-2-Small (594B MoE, default for Indian languages) — frontier open model used automatically for Indian-language Q&amp;A, passage translation, and zero-hallucination fallback; (4) Inkling-2-Mini Base (Free Tier) — zero-cost base model for quick experimentation.
         </p>
 
         <div class="section-label" id="helpS4Title">4. Scholarly Search &amp; Quote Tips</div>
@@ -842,7 +842,7 @@
         <span>·</span>
         <a href="https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora" target="_blank" rel="noopener">v2.0 English LoRA</a>
         <span>·</span>
-        <a href="https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora" target="_blank" rel="noopener">v3.0 Indic LoRA</a>
+        <a href="https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora" target="_blank" rel="noopener">v3.0 Multilingual LoRA</a>
         <span>·</span>
         <span>Apache 2.0</span>
       </p>

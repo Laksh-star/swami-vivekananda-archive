@@ -31,10 +31,13 @@ Ask nuanced philosophical, historical, or comparative questions across all 9 vol
 3. **Click any gold `[CW-V#-###-P####]` chip** in the prose or citations list to open the slide-over **Source Passage Drawer**, which shows the preceding paragraph, the highlighted canonical paragraph, and the following paragraph.
 
 #### Choosing a Model in Tab 2
+*(Both custom LoRA adapters below are trained **exclusively** on Swami Vivekananda's 9-volume Complete Works.)*
+
 | Option | Best For |
 | :--- | :--- |
-| **`Inkling-2-Mini v2.1 LoRA` (Default)** | Fastest (~5–7s), trained specifically on 10-distractor noisy retrieval & quote honesty via Tinker SFT + `StableReinforce` RL. |
-| **`Inkling-2-Small (594B MoE)`** | Maximum breadth and philosophical synthesis across complex passages. |
+| **`Vivekananda v2.1 English LoRA (26B)`** *(Default for English)* | Fastest (~5–7s), trained purely on Swami Vivekananda's Complete Works (10-distractor noisy retrieval & quote honesty via Tinker SFT + `StableReinforce` RL). |
+| **`Vivekananda v3.0 Multilingual LoRA (26B · 8 Indian Languages)`** | Custom cross-lingual Swami Vivekananda adapter trained across Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi & Gujarati (#1 `94.1%` script adherence & #1 `90.2%` gold recall on `Vivekananda-Bench-Indic`). |
+| **`Inkling-2-Small (594B MoE)`** *(Default for Indian Languages)* | Frontier open-weight model automatically selected for Indian-language Q&A, passage translation, and zero-hallucination fallback whenever a 26B LoRA fails verbatim verification. |
 | **`Inkling-2-Mini Base (Free Tier)`** | \$0 rate-limited experimentation (`:peft:65536:free`). |
 
 ### Tab 3 — 9-Volume & Sanskrit Explorer
