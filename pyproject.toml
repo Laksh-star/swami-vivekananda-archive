@@ -1,6 +1,6 @@
 [project]
-name = "vivekananda-tinker-dataset"
-version = "0.2.0"
+name = "swami-vivekananda-archive"
+version = "0.3.0"
 description = "Swami Vivekananda Archive — Verbatim-verified dataset, Vivekananda-Bench v2, Inkling-2-Mini LoRA, and FastAPI Study App."
 requires-python = ">=3.12"
 dependencies = [

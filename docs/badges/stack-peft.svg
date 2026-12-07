@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="169" height="22" role="img" aria-label="PEFT: Safetensors LoRA">
+  <defs>
+    <clipPath id="r"><rect width="169" height="22" rx="4" fill="#fff"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="45" height="22" fill="#44403C"/>
+    <rect x="45" width="124" height="22" fill="#B45309"/>
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10">
+    <text x="22.5" y="14" font-weight="600" letter-spacing="0.4">PEFT</text>
+    <text x="107.0" y="14" font-weight="600" letter-spacing="0.3">Safetensors LoRA</text>
+  </g>
+</svg>

@@ -3,7 +3,7 @@
 - **Dates:** 2026-12-01 – 2026-12-05
 - **Workspace:** `/Users/ln-mini/.gemini/antigravity/scratch/vivekananda-tinker-dataset`
 - **Live 9-Language Web App (Vercel Production):** https://swami-vivekananda-archive.vercel.app *(English + हिन्दी, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी, ગુજરાતી)*
-- **Private GitHub Repo:** https://github.com/Laksh-star/vivekananda-tinker-dataset
+- **Private GitHub Repo:** https://github.com/Laksh-star/swami-vivekananda-archive
 - **Hugging Face Dataset (`v1.0`–`v3.0`, 8 Parquet Configs, 23,595 Rows):** https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified *(commits `234e292e` [v1.0], `926970a2` [v2.0], `00c6ec4e` [v3.0])*
 - **Hugging Face English PEFT LoRA (`v2.0`):** https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora *(1.48 GB Safetensors, Apache 2.0)*
 - **Hugging Face 8-Language Indic PEFT LoRA (`v3.0`):** https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora *(commit `fa0cb4ca`, 1.48 GB Safetensors, Apache 2.0)*

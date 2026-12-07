@@ -6,9 +6,9 @@
 
 🌐 [English](../../README.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [తెలుగు](README.te.md) · [ಕನ್ನಡ](README.kn.md) · **മലയാളം** · [मराठी](README.mr.md) · [ગુજરાતી](README.gu.md)
 
-[![Live App (മലയാളം)](https://img.shields.io/badge/Live%20App-ML%20·%20swami--vivekananda--archive.vercel.app-B45309?style=for-the-badge&logo=vercel&logoColor=white)](https://swami-vivekananda-archive.vercel.app/?lang=ml)
-[![Dataset v2.0](https://img.shields.io/badge/Dataset%20v2.0-Hugging%20Face-047857?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
-[![PEFT LoRA](https://img.shields.io/badge/PEFT%20LoRA-Inkling--2--Mini-065F46?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
+[![Live App](../badges/live-app.svg)](https://swami-vivekananda-archive.vercel.app/?lang=ml)
+[![Dataset v3.0](../badges/dataset-v3.svg)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
+[![v3.0 Multilingual LoRA](../badges/lora-v3-multilingual.svg)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora)
 
 > *“ഉണരൂ, എഴുന്നേൽക്കൂ; ലക്ഷ്യം നേടുംവരെ നിൽക്കരുത്.”*
 > — സ്വാമി വിവേകാനന്ദൻ, വേദാന്തത്തിന്റെ ദൗത്യം (വാല്യം 3) (`CW-V3-033-P0024`)

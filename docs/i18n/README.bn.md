@@ -6,9 +6,9 @@
 
 🌐 [English](../../README.md) · [हिन्दी](README.hi.md) · **বাংলা** · [தமிழ்](README.ta.md) · [తెలుగు](README.te.md) · [ಕನ್ನಡ](README.kn.md) · [മലയാളം](README.ml.md) · [मराठी](README.mr.md) · [ગુજરાતી](README.gu.md)
 
-[![Live App (বাংলা)](https://img.shields.io/badge/Live%20App-BN%20·%20swami--vivekananda--archive.vercel.app-B45309?style=for-the-badge&logo=vercel&logoColor=white)](https://swami-vivekananda-archive.vercel.app/?lang=bn)
-[![Dataset v2.0](https://img.shields.io/badge/Dataset%20v2.0-Hugging%20Face-047857?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
-[![PEFT LoRA](https://img.shields.io/badge/PEFT%20LoRA-Inkling--2--Mini-065F46?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
+[![Live App](../badges/live-app.svg)](https://swami-vivekananda-archive.vercel.app/?lang=bn)
+[![Dataset v3.0](../badges/dataset-v3.svg)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
+[![v3.0 Multilingual LoRA](../badges/lora-v3-multilingual.svg)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora)
 
 > *“ওঠো, জাগো এবং লক্ষ্যে না পৌঁছানো পর্যন্ত থেমো না।”*
 > — স্বামী বিবেকানন্দ, বেদান্তের লক্ষ্য (খণ্ড ৩) (`CW-V3-033-P0024`)

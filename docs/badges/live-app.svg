@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="351" height="28" role="img" aria-label="LIVE APP: swami-vivekananda-archive.vercel.app">
+  <defs>
+    <clipPath id="r"><rect width="351" height="28" rx="5" fill="#fff"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="76" height="28" fill="#292524"/>
+    <rect x="76" width="275" height="28" fill="#111827"/>
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11">
+    <text x="38.0" y="18" font-weight="600" letter-spacing="0.4">LIVE APP</text>
+    <text x="213.5" y="18" font-weight="700" letter-spacing="0.3">swami-vivekananda-archive.vercel.app</text>
+  </g>
+</svg>

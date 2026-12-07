@@ -6,9 +6,9 @@
 
 🌐 [English](../../README.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · **తెలుగు** · [ಕನ್ನಡ](README.kn.md) · [മലയാളം](README.ml.md) · [मराठी](README.mr.md) · [ગુજરાતી](README.gu.md)
 
-[![Live App (తెలుగు)](https://img.shields.io/badge/Live%20App-TE%20·%20swami--vivekananda--archive.vercel.app-B45309?style=for-the-badge&logo=vercel&logoColor=white)](https://swami-vivekananda-archive.vercel.app/?lang=te)
-[![Dataset v2.0](https://img.shields.io/badge/Dataset%20v2.0-Hugging%20Face-047857?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
-[![PEFT LoRA](https://img.shields.io/badge/PEFT%20LoRA-Inkling--2--Mini-065F46?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
+[![Live App](../badges/live-app.svg)](https://swami-vivekananda-archive.vercel.app/?lang=te)
+[![Dataset v3.0](../badges/dataset-v3.svg)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
+[![v3.0 Multilingual LoRA](../badges/lora-v3-multilingual.svg)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora)
 
 > *“లేవండి, మేల్కొనండి; గమ్యాన్ని చేరేవరకు ఆగకండి.”*
 > — స్వామి వివేకానంద, వేదాంతం యొక్క లక్ష్యం (సంపుటం 3) (`CW-V3-033-P0024`)

@@ -7,21 +7,21 @@
 🌐 **English** · [हिन्दी](docs/i18n/README.hi.md) · [বাংলা](docs/i18n/README.bn.md) · [தமிழ்](docs/i18n/README.ta.md) · [తెలుగు](docs/i18n/README.te.md) · [ಕನ್ನಡ](docs/i18n/README.kn.md) · [മലയാളം](docs/i18n/README.ml.md) · [मराठी](docs/i18n/README.mr.md) · [ગુજરાતી](docs/i18n/README.gu.md)
 
 <!-- Horizontal Status & Releases Bar -->
-[![Live App](https://img.shields.io/badge/Live%20App-swami--vivekananda--archive.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://swami-vivekananda-archive.vercel.app)
-[![Dataset v3.0](https://img.shields.io/badge/Dataset%20v3.0-9%20Languages%20%C2%B7%2023.6K%20Rows-B45309?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
-[![Indic LoRA v3.0](https://img.shields.io/badge/PEFT%20LoRA%20v3.0-8%20Indic%20Langs-047857?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora)
-[![English LoRA v2.0](https://img.shields.io/badge/PEFT%20LoRA%20v2.0-English-065F46?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
-[![License](https://img.shields.io/badge/License-Public%20Domain%20%2F%20Apache%202.0-334155?style=for-the-badge)](#licensing)
+[![Live App](docs/badges/live-app.svg)](https://swami-vivekananda-archive.vercel.app)
+[![Dataset v3.0](docs/badges/dataset-v3.svg)](https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified)
+[![v3.0 Multilingual LoRA](docs/badges/lora-v3-multilingual.svg)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora)
+[![v2.0 English LoRA](docs/badges/lora-v2-english.svg)](https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora)
+[![License](docs/badges/license.svg)](#licensing)
 
 <!-- Horizontal Tools & Tech Stack Bar -->
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![Tinker SDK](https://img.shields.io/badge/Tinker%20SDK-v0.41%20%C2%B7%20StableReinforce-B45309?style=flat-square)
-![Inkling-2](https://img.shields.io/badge/Models-Inkling--2--Small%20%C2%B7%20Inkling--2--Mini%20%C2%B7%20gpt--oss--120b-1C1917?style=flat-square)
-![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5%20Verifier-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Study%20App-009688?style=flat-square&logo=fastapi&logoColor=white)
-![Apache Parquet](https://img.shields.io/badge/Parquet-PyArrow%20zstd-50ABF1?style=flat-square&logo=apache&logoColor=white)
-![PEFT](https://img.shields.io/badge/PEFT-Safetensors%20LoRA-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
-![Wikisource](https://img.shields.io/badge/Source-English%20Wikisource%20(9%20Vols)-44403C?style=flat-square&logo=wikipedia&logoColor=white)
+![Python 3.12](docs/badges/stack-python.svg)
+![Tinker SDK](docs/badges/stack-tinker.svg)
+![Inkling-2 Models](docs/badges/stack-models.svg)
+![SQLite FTS5](docs/badges/stack-sqlite.svg)
+![FastAPI](docs/badges/stack-fastapi.svg)
+![Apache Parquet](docs/badges/stack-parquet.svg)
+![PEFT](docs/badges/stack-peft.svg)
+![Wikisource](docs/badges/stack-wikisource.svg)
 
 <br/>
 
