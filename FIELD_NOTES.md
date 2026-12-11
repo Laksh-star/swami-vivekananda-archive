@@ -1,9 +1,10 @@
 # Field Notes — *Swami Vivekananda Archive*: Verified Dataset, 4-Mode `Vivekananda-Bench` (`v1.0`–`v3.0`), `Inkling-2-Mini` LoRAs & 9-Language Production App
 
-- **Dates:** 2026-12-01 – 2026-12-05
+- **Dates:** 2026-12-01 – 2026-12-11
 - **Workspace:** `/Users/ln-mini/.gemini/antigravity/scratch/vivekananda-tinker-dataset`
 - **Live 9-Language Web App (Vercel Production):** https://swami-vivekananda-archive.vercel.app *(English + हिन्दी, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी, ગુજરાતી)*
-- **Private GitHub Repo:** https://github.com/Laksh-star/swami-vivekananda-archive
+- **Public GitHub Repo:** https://github.com/Laksh-star/swami-vivekananda-archive
+- **Published X Article (Part 1):** https://x.com/LakshOnline/status/2131046691138830481
 - **Hugging Face Dataset (`v1.0`–`v3.0`, 8 Parquet Configs, 23,595 Rows):** https://huggingface.co/datasets/Laksh99/vivekananda-complete-works-verified *(commits `234e292e` [v1.0], `926970a2` [v2.0], `00c6ec4e` [v3.0])*
 - **Hugging Face English PEFT LoRA (`v2.0`):** https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v2-lora *(1.48 GB Safetensors, Apache 2.0)*
 - **Hugging Face 8-Language Indic PEFT LoRA (`v3.0`):** https://huggingface.co/Laksh99/inkling-2-mini-vivekananda-v3-indic-lora *(commit `fa0cb4ca`, 1.48 GB Safetensors, Apache 2.0)*
@@ -13,7 +14,7 @@
   - v3.0 SFT+RL (8-Language Indic — Sampler, Published): `tinker://fd1f43c2-93e4-5694-89ea-c643cd12b56b:train:0/sampler_weights/vivekananda_v3_indic_rl_final`
   - v3.0 SFT+RL (8-Language Indic — External Export): `tinker://fd1f43c2-93e4-5694-89ea-c643cd12b56b:train:0/external_weights/vivekananda_v3_indic_rl_external`
   - v3.1 SFT+RL (Trap-Upsampling Ablation): `tinker://f8e8d8ca-0958-510f-ab34-e018153e7d29:train:0/sampler_weights/vivekananda_v3_1_indic_rl_final`
-- **Grand Total Tinker Spend (`v1.0`–`v3.1`):** **\$27.72** across **14,155 API calls** & **48.08M+ total tokens** (15.9M prompt / 3.45M cached / 14.1M completion / 18.0M train — leaving **~\$228.99** of \$256.71 credits remaining through Sep 4, 2027)
+- **Grand Total Tinker Compute (`v1.0`–`v3.1`):** **\$27.72** across **14,155 API calls** & **48.08M+ total tokens** (15.9M prompt / 3.45M cached / 14.1M completion / 18.0M train)
 
 ---
 
@@ -147,8 +148,8 @@ Six concrete production issues surfaced during execution—each fixed cleanly in
 - Canonical Corpus & Exact Verifier DB: [manifest.json](data/canonical/manifest.json) · [verifier.py](src/verifier.py)
 - Full Token & USD Audit Ledger: [cost_ledger.jsonl](data/passes/cost_ledger.jsonl)
 
-### Reusing This Pipeline on Another Corpus (~\$20–\$28 / End-to-End Multilingual)
-Swap only [fetch_wikisource.py](src/fetch_wikisource.py) (e.g., to *Collected Works of Mahatma Gandhi*, *Upanishads / Gita commentaries*, *Constituent Assembly Debates*, or a technical manual) and keep `build_corpus.py → verifier.py → pass1_smoke.py → pass2_index.py → pass3_generate.py → pass4_dpo_bench.py → v2_build_hard_bench.py → v2_train_eval.py → v3_build_indic_dataset.py → v3_train_eval_indic.py → v3_package_hf.py → push_to_hf.py` intact. With **~\$228.99** left in Tinker credits, you have enough budget to replicate this full multilingual release **8+ times** on new domains.
+### Reusing This Pipeline on Another Corpus
+Swap [fetch_wikisource.py](src/fetch_wikisource.py) as the main adaptation point (e.g., to *Collected Works of Mahatma Gandhi*, *Upanishads / Gita commentaries*, *Constituent Assembly Debates*, or a technical manual) and keep `build_corpus.py → verifier.py → pass1_smoke.py → pass2_index.py → pass3_generate.py → pass4_dpo_bench.py → v2_build_hard_bench.py → v2_train_eval.py → v3_build_indic_dataset.py → v3_train_eval_indic.py → v3_package_hf.py → push_to_hf.py` intact; exact compute costs and verification needs vary by domain.
 
 ---
 
@@ -246,4 +247,16 @@ Generated **320 / 320 (100.0% pass rate)** held-out `benchmark_indic` rows (24 n
 | **v3.0 Indic LoRA SFT+RL + 4-Way Eval (1,280 runs)** | 1,405 | 2.20M / 0.32M / 1.27M / 3.82M | **\$4.00** |
 | **v3.1 Trap-Balanced Ablation + Eval (320 runs)** | 430 | 0.78M / 0.08M / 0.59M / 3.11M | **\$2.73** |
 | **Grand Total (`v1.0`–`v3.1`)** | **14,155** | **15.94M / 3.45M / 14.13M / 18.01M** | **\$27.72** |
-| **Remaining Tinker Balance (of \$256.71)** | — | Valid through Sep 4, 2027 | **~\$228.99** |
+
+---
+
+## 8. Part III — Public Open-Source Release, Published X Article (Part 1) & Jan 12 Roadmap (`Dec 5 – Dec 11, 2026`)
+
+- **App Retrieval & Localization Polish (`2026-12-05`):**
+  - Added unified epistle-aware cross-lingual query planner (`plan_qa_retrieval()` in `app/server.py`, commit `c190242`) with zero-hallucination fallback, negation preservation, and 1890s vocabulary expansion, plus workspace reset on language switch.
+  - Localized all 15 Explorer theme names across all 9 language bundles (`app/static/locales/*.json`, commit `5da4c34`).
+- **Public GitHub Release (`2026-12-10`):** Flipped repository visibility to **Public** and renamed to [github.com/Laksh-star/swami-vivekananda-archive](https://github.com/Laksh-star/swami-vivekananda-archive) after verifying zero secrets in tracked files.
+- **Published Part 1 X Article (`2026-12-10`):**
+  - **Live URL:** https://x.com/LakshOnline/status/2131046691138830481 (*"From Raw Text to Multilingual LoRAs: What \$27.72 on Tinker Taught Me"* — `v3_1_final`, 2,935 words, cover + 8 inline visuals, 3 native code blocks, 19 hyperlinks, verified against raw repo JSONs and `cost_ledger.jsonl`).
+  - **Organic Pre-Launch HF Traction (Dec 9 API check):** `200+` last-month downloads across the three repos (`135` dataset, `40` English LoRA, `26` Indic LoRA).
+- **Distribution Strategy (`Dec 11 – Jan 12, 2027`):** Opened `swami-vivekananda-archive.vercel.app` as an early public preview ahead of Swami Vivekananda's birthday (Jan 12, 2027); running a 6-post visual satellite loop to gather real reader feedback while building **Phase 2: Audio** for the Part 2 launch on January 12.
