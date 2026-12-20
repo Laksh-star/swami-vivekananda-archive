@@ -1,6 +1,6 @@
 # Field Notes — *Swami Vivekananda Archive*: Verified Dataset, 4-Mode `Vivekananda-Bench` (`v1.0`–`v3.0`), `Inkling-2-Mini` LoRAs & 9-Language Production App
 
-- **Dates:** 2026-12-01 – 2026-12-11
+- **Dates:** 2026-12-01 – 2026-12-20
 - **Workspace:** `/Users/ln-mini/.gemini/antigravity/scratch/vivekananda-tinker-dataset`
 - **Live 9-Language Web App (Vercel Production):** https://swami-vivekananda-archive.vercel.app *(English + हिन्दी, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी, ગુજરાતી)*
 - **Public GitHub Repo:** https://github.com/Laksh-star/swami-vivekananda-archive
@@ -250,13 +250,21 @@ Generated **320 / 320 (100.0% pass rate)** held-out `benchmark_indic` rows (24 n
 
 ---
 
-## 8. Part III — Public Open-Source Release, Published X Article (Part 1) & Jan 12 Roadmap (`Dec 5 – Dec 11, 2026`)
+## 8. Part III — Public Open-Source Release, Published X Article (Part 1), Scope Guard & Jan 12 Roadmap (`Dec 5 – Dec 20, 2026`)
 
-- **App Retrieval & Localization Polish (`2026-12-05`):**
+- **App Retrieval, Localization & Repo Hygiene (`2026-12-05` – `2026-12-08`):**
   - Added unified epistle-aware cross-lingual query planner (`plan_qa_retrieval()` in `app/server.py`, commit `c190242`) with zero-hallucination fallback, negation preservation, and 1890s vocabulary expansion, plus workspace reset on language switch.
-  - Localized all 15 Explorer theme names across all 9 language bundles (`app/static/locales/*.json`, commit `5da4c34`).
+  - Localized all 15 Explorer theme names across all 9 language bundles (`app/static/locales/*.json`, commit `5da4c34`), documented all 4 models & clarified Vivekananda-specific LoRA labels in the 9-language User Guide (`49519f6`), refreshed `USER_GUIDE.md` to `v3.0` (`be0c317`), and replaced external `shields.io` badges with self-hosted local SVGs under `docs/badges/` (`54fa86a`).
 - **Public GitHub Release (`2026-12-10`):** Flipped repository visibility to **Public** and renamed to [github.com/Laksh-star/swami-vivekananda-archive](https://github.com/Laksh-star/swami-vivekananda-archive) after verifying zero secrets in tracked files.
 - **Published Part 1 X Article (`2026-12-10`):**
   - **Live URL:** https://x.com/LakshOnline/status/2131046691138830481 (*"From Raw Text to Multilingual LoRAs: What \$27.72 on Tinker Taught Me"* — `v3_1_final`, 2,935 words, cover + 8 inline visuals, 3 native code blocks, 19 hyperlinks, verified against raw repo JSONs and `cost_ledger.jsonl`).
   - **Organic Pre-Launch HF Traction (Dec 9 API check):** `200+` last-month downloads across the three repos (`135` dataset, `40` English LoRA, `26` Indic LoRA).
+- **3-Layer Scope & Homonym/Anachronism Abstention Guard (`2026-12-20`, commit `57d7034`):**
+  - **Field Gotcha #11 — FTS5 Homonym Poisoning on Out-of-Scope Prompts:** Asking *"What are the tips for an e-commerce shopper"* matched the homonym `"tips"` (`"tips of my ears or nose"`, a guard's `"tip"`) in FTS5 and produced fabricated advice with a green `✓ LIVE VERIFIER PASSED` badge.
+  - **3-Layer Allow-by-Default Fix:** Added hard domain-marker bypass (`has_archive_domain_marker()`), allow-by-default scope & post-1902 anachronism detection in `plan_qa_retrieval()`, `"supported": true | false` post-retrieval grounding abstention in `QA_SYSTEM_PROMPT`, automatic 594B anti-lazy-refusal / anti-hallucination double-check, and a warm-amber `OUTSIDE ARCHIVE SCOPE` / `NOT COVERED IN THE COMPLETE WORKS` UI banner across all 9 languages.
+  - **Live Verification:** Passed **10/10** on the regression suite (`6/6` genuine/implicit/multilingual questions verified 100% verbatim; `4/4` off-topic/anachronism traps cleanly abstained with `0` citations) and verified live on `swami-vivekananda-archive.vercel.app` (`"What are the tips for an e-commerce shopper"` → `out_of_scope`, `3.3s`, `0` citations; `"How to conquer fear and build inner strength?"` → `verified`, `6.3s`, 2 verbatim citations `CW-V3-026-P0015`, `CW-V6-147-P0032`).
+
+#### 6. Live Vercel Verification — Implicit Question Passes 100% Verbatim After Scope Guard Rollout (`57d7034`)
+![Swami Vivekananda Archive live verification showing implicit fear and strength question passing 100 percent verbatim after scope guard rollout](docs/screenshots/10_live_vercel_scope_guard_verified.png)
+
 - **Distribution Strategy (`Dec 11 – Jan 12, 2027`):** Opened `swami-vivekananda-archive.vercel.app` as an early public preview ahead of Swami Vivekananda's birthday (Jan 12, 2027); running a 6-post visual satellite loop to gather real reader feedback while building **Phase 2: Audio** for the Part 2 launch on January 12.
