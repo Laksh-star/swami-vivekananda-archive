@@ -121,5 +121,8 @@
     "Scriptural Commentary (Gita, Upanishads, Patanjali)": "शास्त्र भाष्य (गीता, उपनिषद, पतंजलि)",
     "World Religions (Buddhism, Christianity, Islam)": "विश्व धर्म (बौद्ध, ईसाई, इस्लाम)",
     "Education & Character Building": "शिक्षा एवं चरित्र निर्माण"
-  }
+  },
+  "qa_out_of_scope_badge": "ℹ अभिलेखागार के क्षेत्र से बाहर — केवल स्वामी विवेकानन्द ग्रन्थावली",
+  "qa_not_in_corpus_badge": "ℹ सम्पूर्ण ग्रन्थावली (खण्ड 1–9) में इसका उल्लेख नहीं मिला",
+  "qa_scope_sub": "केवल स्वामी विवेकानन्द की सम्पूर्ण ग्रन्थावली (1893–1902) पर आधारित — कोई मनगढ़ंत उत्तर नहीं।"
 }

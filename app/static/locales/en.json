@@ -121,5 +121,8 @@
     "Scriptural Commentary (Gita, Upanishads, Patanjali)": "Scriptural Commentary (Gita, Upanishads, Patanjali)",
     "World Religions (Buddhism, Christianity, Islam)": "World Religions (Buddhism, Christianity, Islam)",
     "Education & Character Building": "Education & Character Building"
-  }
+  },
+  "qa_out_of_scope_badge": "ℹ OUTSIDE ARCHIVE SCOPE — SWAMI VIVEKANANDA ARCHIVE ONLY",
+  "qa_not_in_corpus_badge": "ℹ NOT COVERED IN THE COMPLETE WORKS (VOLUMES 1–9)",
+  "qa_scope_sub": "Grounded strictly in The Complete Works of Swami Vivekananda (1893–1902) — no fabricated answers."
 }

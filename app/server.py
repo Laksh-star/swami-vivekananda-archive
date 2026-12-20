@@ -121,14 +121,30 @@ STOPWORDS = {
     "into", "your", "yourself", "only", "will", "would", "could", "should", "they", "them", "been",
 }
 
-QA_SYSTEM_PROMPT = """You are a rigorous scholar of The Complete Works of Swami Vivekananda (9 volumes).
-You are given retrieved canonical passages with IDs [CW-V#-###-P####]. Some passages may be distractors.
+QA_SYSTEM_PROMPT = """You are a rigorous scholar of The Complete Works of Swami Vivekananda (9 volumes, 1893-1902).
+You are given retrieved canonical passages with IDs [CW-V#-###-P####]. Some or all passages may be distractors.
 RULES:
-1. Answer clearly and scholarly using ONLY the genuinely relevant passages. Ignore distractors. Never use generic self-help clichés.
+1. Answer clearly and scholarly using ONLY genuinely relevant passages. Ignore distractors. Never use generic self-help clichés.
 2. Cite paragraph IDs inline in brackets, e.g. [CW-V2-014-P0008].
 3. Every quote in "citations" and any direct quotation (>=5 words) in "answer" MUST be copied CHARACTER-FOR-CHARACTER VERBATIM from the exact cited paragraph.
-4. If the passages do not contain enough evidence to answer, state that honestly.
-Return ONLY valid JSON: {"answer": "...", "citations": [{"paragraph_id": "CW-...", "quote": "exact verbatim substring"}]}."""
+4. CRITICAL HONESTY RULE: Never force an answer by stretching accidental word homonyms (for example, do not cite "tips of my ears" for "shopping tips") or inventing links to post-1902 modern concepts (such as Bitcoin, e-commerce, smartphones, or coding). If the retrieved passages do NOT genuinely address the question, set "supported" to false, set "citations" to [], and state honestly in "answer" that The Complete Works of Swami Vivekananda (1893-1902) do not cover this topic.
+Return ONLY valid JSON: {"supported": true, "answer": "...", "citations": [{"paragraph_id": "CW-...", "quote": "exact verbatim substring"}]}."""
+
+ARCHIVE_DOMAIN_MARKERS = (
+    "vivekananda", "swamiji", "ramakrishna", "paramahamsa", "paramahasma", "sarada",
+    "vedanta", "advaita", "dvaita", "vishishtadvaita", "upanishad", "gita", "patanjali",
+    "atman", "brahman", "maya", "karma", "bhakti", "jnana", "raja yoga", "sannyasa",
+    "prana", "samadhi", "shakti", "dakshineswar", "belur", "nivedita", "alasinga",
+    "विवेकान", "रामकृष्ण", "वेदान्त", "वेदांत", "বিবেকানন্দ", "রামকৃষ্ণ", "বেদান্ত",
+    "விவேகானந்தர்", "ராமகிருஷ்ண", "வேதாந்த", "వివేకానంద", "రామకృష్ణ", "వేదాంత",
+    "ವಿವೇಕಾನಂದ", "ರಾಮಕೃಷ್ಣ", "ವೇದಾಂತ", "വിവേകാനന്ദ", "രാമകൃഷ്ണ", "വേദാന്ത",
+    "વિવેકાનંદ", "રામકૃષ્ણ", "વેદાન્ત",
+)
+
+
+def has_archive_domain_marker(text: str) -> bool:
+    low = strip_diacritics(text).lower()
+    return any(tok in low for tok in ARCHIVE_DOMAIN_MARKERS)
 
 FACTCHECK_AI_SYSTEM = """You are a textual scholar fact-checking a quote attributed to Swami Vivekananda against The Complete Works (9 volumes).
 Our deterministic full-corpus search has ALREADY checked all 17,396 paragraphs and provided the exact verdict and closest authentic passages below.
@@ -251,45 +267,56 @@ def bridge_to_english(text: str, src_lang: str, request: Request, kind: str = "q
     return result
 
 
-def plan_qa_retrieval(question: str, src_lang: str, request: Request) -> dict[str, Any]:
-    """Unified scholarly query planner for both English and Indian-language Q&A.
+def plan_qa_retrieval(question: str, src_lang: str, target_lang: str, request: Request) -> dict[str, Any]:
+    """Unified scholarly query planner & allow-by-default scope gate for English & Indian-language Q&A.
 
     Fixes spelling typos (e.g. Paramahasma -> Ramakrishna Paramahamsa), preserves exact intent
-    across Indian languages, detects section filters (e.g. 'letters' -> 'epistle'), and expands
-    modern wording into 19th-century Vivekananda vocabulary so English and Indic queries retrieve
-    the exact same canonical passages.
+    across Indian languages, detects section filters (e.g. 'letters' -> 'epistle'), expands
+    modern wording into 19th-century Vivekananda vocabulary, and blocks unmistakably off-topic
+    general/modern tasks (e.g., e-commerce shopping tips, cooking recipes, coding help).
     """
-    cache_key = ("qa_plan", src_lang, question.strip())
+    cache_key = ("qa_plan_v2", f"{src_lang}:{target_lang}", question.strip())
     with _cache_lock:
         if cache_key in _bridge_cache:
             return _bridge_cache[cache_key]
 
     lang_info = SUPPORTED_LANGUAGES.get(src_lang, SUPPORTED_LANGUAGES["en"])
+    target_info = SUPPORTED_LANGUAGES.get(target_lang, SUPPORTED_LANGUAGES["en"])
     effective_key = check_ai_guard(request, "inkling_2_small")
     model_id = AVAILABLE_MODELS.get(effective_key, AVAILABLE_MODELS["inkling_2_small"])["id"]
     client = get_tinker_client()
     sys_msg = (
-        "You are a search-query planner for an SQLite FTS5 index of The Complete Works of Swami Vivekananda (1893-1902 English edition).\n"
-        f"The user's question is in {lang_info['name']} ({lang_info['native']}).\n"
+        "You are a search-query planner and scope gate for The Complete Works of Swami Vivekananda (9 volumes, 1893-1902 English edition).\n"
+        f"The user's question is in {lang_info['name']} ({lang_info['native']}). Output any refusal message in {target_info['name']} ({target_info['native']}).\n"
         "TASKS:\n"
-        "1. `english`: Faithfully translate (or clean typos if already English) the question into clear English, strictly preserving negation and intent "
+        "1. `in_scope` (boolean, ALLOW-BY-DEFAULT): Set to `true` for ANY question about Swami Vivekananda, The Complete Works, Sri Ramakrishna, Vedanta, Yoga, Upanishads, Gita, spirituality, meditation, mind/fear/strength/character, ethics, education, Indian history/culture/society, caste/women, world religions, or science & religion—even if implicit and not naming Vivekananda. "
+        "Set to `false` ONLY if the question is unmistakably an unrelated modern/practical task (e.g., e-commerce shopping tips, cooking recipes, programming/debugging, stock picks, sports scores, travel bookings, medical/tax advice). WHEN IN DOUBT, ALWAYS SET `in_scope` TO `true`.\n"
+        "2. `strict_grounding_check` (boolean): Set to `true` if `in_scope` is `true` BUT the question asks about a post-1902 modern invention/concept (e.g., Bitcoin, e-commerce, smartphones, AI, internet, social media) that is unlikely to exist literally in 1893-1902 texts; otherwise `false`.\n"
+        "3. `refusal_message`: If `in_scope` is `false`, write a polite, concise 2-sentence explanation in "
+        f"{target_info['name']} ({target_info['native']}) explaining that Swami Vivekananda Archive answers questions grounded exclusively in The Complete Works of Swami Vivekananda (Volumes 1-9, 1893-1902) and inviting the user to ask about his teachings, letters, lectures, or Vedanta philosophy. Otherwise empty string \"\".\n"
+        "4. `english`: Faithfully translate (or clean typos if already English) the question into clear English, strictly preserving negation and intent "
         "(e.g., Telugu 'రామకృష్ణ పరమహంసను దేవుడిని చేసి విగ్రహారాధన వద్దు అని ఉత్తరాలలో చెప్పారా' = 'Did Swami Vivekananda say in his letters that we should not deify/idolize Ramakrishna Paramahamsa?').\n"
-        "2. `anchor_terms`: 1 to 2 core single-word proper nouns or primary topic anchors that MUST appear in the retrieved passages (e.g., ['ramakrishna'], ['maya'], ['education'], ['karma']). Omit generic words like 'swami', 'vivekananda', 'letters', 'say'.\n"
-        "3. `concept_terms`: 5 to 9 single-word 19th-century Vivekananda vocabulary terms & synonyms matching the question's actual theme "
-        "(e.g., for idolizing/deifying Ramakrishna: ['incarnation', 'avatara', 'god', 'worship', 'preach', 'sect', 'idol', 'personal', 'name', 'trumpet']).\n"
-        "4. `section_type`: If the user explicitly asks about his letters/epistles, output 'epistle'; lectures -> 'lecture'; poems -> 'poem'; conversations -> 'conversation'; otherwise null.\n"
-        'Return ONLY valid JSON: {"english": "...", "anchor_terms": ["..."], "concept_terms": ["..."], "section_type": "epistle" | null}.'
+        "5. `anchor_terms`: 1 to 2 core single-word proper nouns or primary topic anchors that MUST appear in the retrieved passages (e.g., ['ramakrishna'], ['maya'], ['education'], ['karma']). Omit generic words like 'swami', 'vivekananda', 'letters', 'say'.\n"
+        "6. `concept_terms`: 5 to 9 single-word 19th-century Vivekananda vocabulary terms & synonyms matching the question's actual theme.\n"
+        "7. `section_type`: If the user explicitly asks about his letters/epistles, output 'epistle'; lectures -> 'lecture'; poems -> 'poem'; conversations -> 'conversation'; otherwise null.\n"
+        'Return ONLY valid JSON: {"in_scope": true, "strict_grounding_check": false, "refusal_message": "", "english": "...", "anchor_terms": ["..."], "concept_terms": ["..."], "section_type": "epistle" | null}.'
     )
     resp = client.chat.completions.create(
         model=model_id,
         messages=[{"role": "system", "content": sys_msg}, {"role": "user", "content": question}],
         temperature=0.0,
-        max_tokens=450,
+        max_tokens=500,
         reasoning_effort="low",
     )
     raw = resp.choices[0].message.content or ""
     try:
         parsed = extract_json_payload(raw)
+        in_scope = parsed.get("in_scope") is not False
+        strict_check = bool(parsed.get("strict_grounding_check", False))
+        # Hard keyword bypass: never block questions that explicitly mention Vivekananda / Vedanta domain terms
+        if not in_scope and has_archive_domain_marker(question):
+            in_scope = True
+            strict_check = True
         sec = parsed.get("section_type")
         if sec not in ("epistle", "lecture", "conversation", "poem", "treatise"):
             sec = None
@@ -304,13 +331,24 @@ def plan_qa_retrieval(question: str, src_lang: str, request: Request) -> dict[st
             if str(t).strip()
         ]
         result = {
+            "in_scope": in_scope,
+            "strict_grounding_check": strict_check,
+            "refusal_message": str(parsed.get("refusal_message") or "").strip(),
             "english": str(parsed.get("english") or question).strip(),
             "anchor_terms": [t for t in anchors if len(t) >= 3 and t not in STOPWORDS][:2],
             "concept_terms": [t for t in concepts if len(t) >= 3 and t not in STOPWORDS][:10],
             "section_type": sec,
         }
     except Exception:
-        result = {"english": question, "anchor_terms": [], "concept_terms": [], "section_type": None}
+        result = {
+            "in_scope": True,
+            "strict_grounding_check": False,
+            "refusal_message": "",
+            "english": question,
+            "anchor_terms": [],
+            "concept_terms": [],
+            "section_type": None,
+        }
 
     with _cache_lock:
         if len(_bridge_cache) > 256:
@@ -797,6 +835,19 @@ def api_factcheck(req: FactCheckRequest, request: Request) -> dict[str, Any]:
     }
 
 
+NOT_IN_CORPUS_MSG: dict[str, str] = {
+    "en": "No passages matching this topic were found in The Complete Works of Swami Vivekananda (Volumes 1–9, 1893–1902). Please try asking about his lectures, letters, Vedanta, Yoga, education, or philosophy.",
+    "hi": "स्वामी विवेकानन्द की सम्पूर्ण ग्रन्थावली (खण्ड 1–9, 1893–1902) में इस विषय से सम्बन्धित कोई प्रामाणिक अंश नहीं मिला। कृपया उनके व्याख्यानों, पत्रों, वेदान्त, योग या दर्शन से जुड़ा प्रश्न पूछें।",
+    "bn": "স্বামী বিবেকানন্দের সম্পূর্ণ রচনাবলীতে (খণ্ড ১–৯, ১৮৯৩–১৯০২) এই বিষয়ের কোনো প্রামাণিক অংশ পাওয়া যায়নি। অনুগ্রহ করে তাঁর বক্তৃতা, পত্রাবলী, বেদান্ত, যোগ বা দর্শন নিয়ে প্রশ্ন করুন।",
+    "ta": "சுவாமி விவேகானந்தரின் முழுமையான படைப்புகளில் (தொகுதிகள் 1–9, 1893–1902) இந்தத் தலைப்பு தொடர்பான பகுதிகள் எதுவும் காணப்படவில்லை. தயவுசெய்து அவரது உரைகள், கடிதங்கள், வேதாந்தம், யோகம் அல்லது தத்துவம் குறித்துக் கேளுங்கள்.",
+    "te": "స్వామి వివేకానంద సంపూర్ణ రచనల్లో (సంపుటాలు 1–9, 1893–1902) ఈ అంశానికి సంబంధించిన భాగాలు ఏవీ లభించలేదు. దయచేసి ఆయన ప్రసంగాలు, ఉత్తరాలు, వేదాంతం, యోగం లేదా తత్వశాస్త్రంపై ప్రశ్నించండి.",
+    "kn": "ಸ್ವಾಮಿ ವಿವೇಕಾನಂದರ ಸಂಪೂರ್ಣ ಕೃತಿಗಳಲ್ಲಿ (ಸಂಪುಟಗಳು 1–9, 1893–1902) ಈ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಯಾವುದೇ ಭಾಗಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಅವರ ಭಾಷಣಗಳು, ಪತ್ರಗಳು, ವೇದಾಂತ, ಯೋಗ ಅಥವಾ ತತ್ವಶಾಸ್ತ್ರದ ಕುರಿತು ಕೇಳಿ.",
+    "ml": "സ്വാമി വിവേകാനന്ദന്റെ സമ്പൂർണ്ണ കൃതികളിൽ (വാല്യങ്ങൾ 1–9, 1893–1902) ഈ വിഷയവുമായി ബന്ധപ്പെട്ട ഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല. ദയവായി അദ്ദേഹത്തിന്റെ പ്രസംഗങ്ങൾ, കത്തുകൾ, വേദാന്തം, യോഗം അല്ലെങ്കിൽ ദർശനത്തെക്കുറിച്ച് ചോദിക്കുക.",
+    "mr": "स्वामी विवेकानंदांच्या संपूर्ण ग्रंथावलीत (खंड १–९, १८९३–१९०२) या विषयाशी संबंधित कोणताही उतारा आढळला नाही. कृपया त्यांची व्याख्याने, पत्रे, वेदांत, योग किंवा तत्त्वज्ञानाबद्दल प्रश्न विचारा.",
+    "gu": "સ્વામી વિવેકાનંદની સંપૂર્ણ ગ્રંથાવલિમાં (ખંડ ૧–૯, ૧૮૯૩–૧૯૦૨) આ વિષયને લગતો કોઈ અંશ મળ્યો નથી. કૃપા કરીને તેમના વ્યાખ્યાનો, પત્રો, વેદાન્ત, યોગ અથવા દર્શન વિશે પ્રશ્ન પૂછો.",
+}
+
+
 @app.post("/api/ask")
 def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
     t0 = time.time()
@@ -809,19 +860,63 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
     target_lang = ui_lang if ui_lang != "en" else detected_lang
     translated_question: str | None = None
 
-    # Unified scholarly retrieval planner for BOTH English & Indian languages so typos,
-    # epistle/letter filters, and 19th-century Vivekananda synonyms retrieve identical canonical sources
-    plan = plan_qa_retrieval(question, detected_lang, request)
+    # Unified scholarly retrieval planner & allow-by-default scope gate
+    plan = plan_qa_retrieval(question, detected_lang, target_lang, request)
     if detected_lang != "en":
         translated_question = plan["english"]
 
+    # Layer 1: Short-circuit unmistakably out-of-scope modern/general requests before retrieval
+    if not plan.get("in_scope", True):
+        refusal = plan.get("refusal_message") or (
+            "Swami Vivekananda Archive answers questions grounded exclusively in The Complete Works of Swami Vivekananda "
+            "(Volumes 1–9, 1893–1902). This question appears outside the scope of the archive—please try asking about "
+            "his lectures, letters, Vedanta, Yoga, education, or philosophy."
+        )
+        return {
+            "question": question,
+            "translated_question": translated_question,
+            "target_lang": target_lang,
+            "status": "out_of_scope",
+            "model_label": AVAILABLE_MODELS["inkling_2_small"]["label"],
+            "answer": refusal,
+            "citations": [],
+            "audit": {
+                "passed": True,
+                "status": "out_of_scope",
+                "valid_citations": 0,
+                "verified_quotes": 0,
+                "errors": [],
+            },
+            "retrieved_passages": [],
+            "elapsed_ms": int((time.time() - t0) * 1000),
+        }
+
     passages = planned_fts_search(plan, fallback_query=question, limit=req.top_k, volume=req.volume)
     if not passages:
-        raise HTTPException(status_code=404, detail="No matching passages found in the Complete Works.")
+        return {
+            "question": question,
+            "translated_question": translated_question,
+            "target_lang": target_lang,
+            "status": "not_in_corpus",
+            "model_label": AVAILABLE_MODELS["inkling_2_small"]["label"],
+            "answer": NOT_IN_CORPUS_MSG.get(target_lang, NOT_IN_CORPUS_MSG["en"]),
+            "citations": [],
+            "audit": {
+                "passed": True,
+                "status": "not_in_corpus",
+                "valid_citations": 0,
+                "verified_quotes": 0,
+                "errors": [],
+            },
+            "retrieved_passages": [],
+            "elapsed_ms": int((time.time() - t0) * 1000),
+        }
 
-    # Prefer Inkling-2-Small (594B) when synthesizing in Indic scripts if user kept English-only LoRA
+    # Prefer Inkling-2-Small (594B) for Indic scripts (if user kept English LoRA) OR when strict anachronism grounding is needed
     requested_model = req.model_key
     if target_lang != "en" and requested_model == "v2_1_lora":
+        requested_model = "inkling_2_small"
+    if plan.get("strict_grounding_check") and requested_model in ("v2_1_lora", "v3_0_indic_lora"):
         requested_model = "inkling_2_small"
 
     ctx = "\n\n".join(
@@ -841,7 +936,7 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
             f"- Every 'quote' in the 'citations' array MUST remain an EXACT CHARACTER-FOR-CHARACTER VERBATIM ENGLISH SUBSTRING from the cited canonical passage so our deterministic verifier can audit it."
         )
 
-    def _run_model(mkey: str) -> tuple[dict[str, str], str, list[Any], dict[str, Any]]:
+    def _run_model(mkey: str) -> tuple[dict[str, str], bool, str, list[Any], dict[str, Any]]:
         eff_key = check_ai_guard(request, mkey)
         mcfg = AVAILABLE_MODELS.get(eff_key, AVAILABLE_MODELS["v2_1_lora"])
         client = get_tinker_client()
@@ -853,33 +948,48 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
             reasoning_effort="low",
         )
         raw = resp.choices[0].message.content or ""
+        supported = True
         try:
             parsed = extract_json_payload(raw)
+            supported = parsed.get("supported") is not False
             ans = str(parsed.get("answer", ""))
             cites = parsed.get("citations") or []
         except Exception:
             ans = raw
             cites = []
+        if not supported:
+            return mcfg, False, ans, [], {
+                "passed": True,
+                "status": "not_in_corpus",
+                "valid_citations": 0,
+                "verified_quotes": 0,
+                "errors": [],
+            }
         if target_lang == "en":
             a_obj = verifier.audit_row({"bucket": "qa", "question": question, "answer": ans, "citations": cites})
             a_dict = {
                 "passed": a_obj.passed,
+                "status": "verified" if a_obj.passed else "warning",
                 "valid_citations": a_obj.valid_citations,
                 "verified_quotes": a_obj.verified_quotes,
                 "errors": a_obj.errors,
             }
         else:
             a_dict = audit_multilingual_answer(ans, cites)
-        return mcfg, ans, cites, a_dict
+            a_dict["status"] = "verified" if a_dict["passed"] else "warning"
+        return mcfg, True, ans, cites, a_dict
 
-    model_cfg, answer, citations, audit_dict = _run_model(requested_model)
+    model_cfg, is_supported, answer, citations, audit_dict = _run_model(requested_model)
 
-    # Zero-hallucination safety fallback: if a 26B LoRA failed verbatim verification (0 verified quotes),
-    # automatically retry once with 594B Inkling-2-Small so readers get grounded verified scholarship.
-    if not audit_dict["passed"] and requested_model in ("v2_1_lora", "v3_0_indic_lora"):
-        fb_cfg, fb_ans, fb_cites, fb_audit = _run_model("inkling_2_small")
-        if fb_audit["verified_quotes"] > audit_dict["verified_quotes"] or fb_audit["passed"]:
-            model_cfg, answer, citations, audit_dict = fb_cfg, fb_ans, fb_cites, fb_audit
+    # Anti-hallucination & anti-lazy-refusal safety check:
+    # If a 26B LoRA either failed verbatim verification OR claimed `supported=False`,
+    # double-check once with 594B Inkling-2-Small so we neither hallucinate nor falsely refuse a genuine question.
+    if requested_model in ("v2_1_lora", "v3_0_indic_lora") and ((not is_supported) or (not audit_dict["passed"])):
+        fb_cfg, fb_sup, fb_ans, fb_cites, fb_audit = _run_model("inkling_2_small")
+        if fb_sup and (fb_audit["passed"] or fb_audit["verified_quotes"] > audit_dict["verified_quotes"]):
+            model_cfg, is_supported, answer, citations, audit_dict = fb_cfg, fb_sup, fb_ans, fb_cites, fb_audit
+        elif not fb_sup:
+            model_cfg, is_supported, answer, citations, audit_dict = fb_cfg, False, fb_ans, [], fb_audit
 
     enriched_citations = []
     for c in citations:
@@ -900,10 +1010,12 @@ def api_ask(req: AskRequest, request: Request) -> dict[str, Any]:
             }
         )
 
+    status = "not_in_corpus" if not is_supported else ("verified" if audit_dict["passed"] else "warning")
     return {
         "question": question,
         "translated_question": translated_question,
         "target_lang": target_lang,
+        "status": status,
         "model_label": model_cfg["label"],
         "answer": answer,
         "citations": enriched_citations,

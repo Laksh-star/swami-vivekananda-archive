@@ -282,6 +282,11 @@
       border: 1px solid var(--danger-border);
       color: #991b1b;
     }
+    .verdict-banner.out_of_scope {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+    }
     .verdict-title {
       font-weight: 700;
       font-size: 1.02rem;
@@ -1252,35 +1257,52 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Error');
         const qmap = Object.fromEntries((data.citations || []).map((c) => [c.paragraph_id, c.quote]));
-        const passed = data.audit.passed;
+        const status = data.status || (data.audit.passed ? 'verified' : 'warning');
+        const isAbstained = status === 'out_of_scope' || status === 'not_in_corpus';
+        const passed = status === 'verified';
+        const bannerClass = isAbstained ? 'out_of_scope' : (passed ? 'verified' : 'not_found');
+        const bannerTitle = status === 'out_of_scope'
+          ? (L.qa_out_of_scope_badge || 'ℹ OUTSIDE ARCHIVE SCOPE — SWAMI VIVEKANANDA ARCHIVE ONLY')
+          : (status === 'not_in_corpus'
+              ? (L.qa_not_in_corpus_badge || 'ℹ NOT COVERED IN THE COMPLETE WORKS (VOLUMES 1–9)')
+              : (passed
+                  ? (L.qa_passed_badge || '✓ LIVE VERIFIER PASSED — 100% VERBATIM CITATIONS')
+                  : (L.qa_warn_badge || '⚠ PARTIAL VERIFIER WARNING')));
+        const bannerSub = isAbstained
+          ? (L.qa_scope_sub || 'Grounded strictly in The Complete Works of Swami Vivekananda (1893–1902) — no fabricated answers.')
+          : `${data.model_label} · ${data.audit.verified_quotes} verbatim quote(s) across ${data.audit.valid_citations} canonical passage(s)`;
+
         let html = `<div class="card">
-          <div class="verdict-banner ${passed ? 'verified' : 'not_found'}">
+          <div class="verdict-banner ${bannerClass}">
             <div>
-              <div class="verdict-title">${esc(passed ? (L.qa_passed_badge || '✓ LIVE VERIFIER PASSED — 100% VERBATIM CITATIONS') : (L.qa_warn_badge || '⚠ PARTIAL VERIFIER WARNING'))}</div>
-              <div class="verdict-sub">${esc(data.model_label)} · ${data.audit.verified_quotes} verbatim quote(s) across ${data.audit.valid_citations} canonical passage(s)</div>
+              <div class="verdict-title">${esc(bannerTitle)}</div>
+              <div class="verdict-sub">${esc(bannerSub)}</div>
             </div>
             <div class="meta-time">${(data.elapsed_ms / 1000).toFixed(1)}s</div>
           </div>`;
 
-        if (data.translated_question) {
+        if (data.translated_question && !isAbstained) {
           html += `<div class="bridge-note"><strong>${esc(L.fc_bridge_label || 'Canonical English Bridge')}:</strong> “${esc(data.translated_question)}”</div>`;
         }
 
-        html += `<div class="answer-prose">${linkCitations(data.answer, qmap)}</div>
-          <div class="section-label">${esc(L.qa_citations_label || 'Audited Citations (click any ID to inspect full context)')}</div>
-          <div class="citation-list">`;
+        html += `<div class="answer-prose">${linkCitations(data.answer, qmap)}</div>`;
 
-        for (const c of data.citations) {
-          html += `<div class="citation-item">
-            <div>
-              <button class="cite-chip" data-pid="${esc(c.paragraph_id)}" data-quote="${esc(c.quote)}">${esc(c.paragraph_id)}</button>
-              <span style="font-size:0.8rem; color:var(--muted); margin-left:6px;">${c.volume ? `Vol. ${c.volume} · ${esc(c.title)}` : 'Unknown ID'}</span>
-              <blockquote>"${esc(c.quote)}"</blockquote>
-            </div>
-            <span class="${c.verified ? 'badge-ok' : 'badge-warn'}">${c.verified ? 'Verbatim ✓' : 'Mismatch'}</span>
-          </div>`;
+        if (!isAbstained && (data.citations || []).length) {
+          html += `<div class="section-label">${esc(L.qa_citations_label || 'Audited Citations (click any ID to inspect full context)')}</div>
+            <div class="citation-list">`;
+          for (const c of data.citations) {
+            html += `<div class="citation-item">
+              <div>
+                <button class="cite-chip" data-pid="${esc(c.paragraph_id)}" data-quote="${esc(c.quote)}">${esc(c.paragraph_id)}</button>
+                <span style="font-size:0.8rem; color:var(--muted); margin-left:6px;">${c.volume ? `Vol. ${c.volume} · ${esc(c.title)}` : 'Unknown ID'}</span>
+                <blockquote>"${esc(c.quote)}"</blockquote>
+              </div>
+              <span class="${c.verified ? 'badge-ok' : 'badge-warn'}">${c.verified ? 'Verbatim ✓' : 'Mismatch'}</span>
+            </div>`;
+          }
+          html += `</div>`;
         }
-        html += `</div></div>`;
+        html += `</div>`;
         document.getElementById('qaResult').innerHTML = html;
       } catch (err) {
         document.getElementById('qaResult').innerHTML = `<div class="card" style="color:var(--danger);">${esc(err.message)}</div>`;

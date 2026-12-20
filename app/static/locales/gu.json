@@ -121,5 +121,8 @@
     "Scriptural Commentary (Gita, Upanishads, Patanjali)": "શાસ્ત્ર ભાષ્ય (ગીતા, ઉપનિષદ, પતંજલિ)",
     "World Religions (Buddhism, Christianity, Islam)": "વિશ્વધર્મો (બૌદ્ધ, ખ્રિસ્તી, ઇસ્લામ)",
     "Education & Character Building": "શિક્ષણ અને ચારિત્ર્ય ઘડતર"
-  }
+  },
+  "qa_out_of_scope_badge": "ℹ અભિલેખાગારની મર્યાદાની બહાર — માત્ર સ્વામી વિવેકાનંદ ગ્રંથાવલિ",
+  "qa_not_in_corpus_badge": "ℹ સંપૂર્ણ ગ્રંથાવલિમાં (ખંડ ૧–૯) આ વિષયનો ઉલ્લેખ મળ્યો નથી",
+  "qa_scope_sub": "માત્ર સ્વામી વિવેકાનંદની સંપૂર્ણ ગ્રંથાવલિ (૧૮૯૩–૧૯૦૨) પર આધારિત — કોઈ કાલ્પનિક ઉત્તર નહીં."
 }

@@ -121,5 +121,8 @@
     "Scriptural Commentary (Gita, Upanishads, Patanjali)": "শাস্ত্রভাষ্য (গীতা, উপনিষদ, পতঞ্জলি)",
     "World Religions (Buddhism, Christianity, Islam)": "বিশ্বধর্ম (বৌদ্ধ, খ্রিষ্ট, ইসলাম)",
     "Education & Character Building": "শিক্ষা ও চরিত্র গঠন"
-  }
+  },
+  "qa_out_of_scope_badge": "ℹ সংরক্ষণাগারের পরিধির বাইরে — কেবল স্বামী বিবেকানন্দের রচনাবলী",
+  "qa_not_in_corpus_badge": "ℹ সম্পূর্ণ রচনাবলীতে (খণ্ড ১–৯) এই বিষয়ের উল্লেখ নেই",
+  "qa_scope_sub": "কেবল স্বামী বিবেকানন্দের সম্পূর্ণ রচনাবলীর (১৮৯৩–১৯০২) উপর ভিত্তি করে — কোনো কাল্পনিক উত্তর নয়।"
 }
